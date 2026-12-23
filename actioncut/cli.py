@@ -328,6 +328,21 @@ def cmd_read_requirements(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_requirements(args: argparse.Namespace) -> int:
+    from .requirements import collect_all_requirements, format_requirements_text
+
+    data = collect_all_requirements(_project_arg(args))
+    text = json.dumps(data, ensure_ascii=False, indent=2) if args.json else format_requirements_text(data)
+    if args.out:
+        out_path = Path(args.out).expanduser().resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(text, encoding="utf-8")
+        print(f"已导出全部剪辑要求（{data['total']} 条）：{out_path}")
+    else:
+        print(text)
+    return 0
+
+
 def cmd_guide_events(args: argparse.Namespace) -> int:
     from .intake import write_action_guide
 
@@ -477,6 +492,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("status", help="查看项目、分析、审核、剪映与成片状态")
     p.add_argument("--project", required=True)
     p.set_defaults(func=cmd_status)
+
+    p = sub.add_parser("requirements", help="列出已经提交的所有剪辑要求（初始要求、本版规则、全部修改意见与退回意见）")
+    p.add_argument("--project", required=True)
+    p.add_argument("--json", action="store_true", help="以 JSON 输出完整结构化清单")
+    p.add_argument("--out", help="同时保存清单到文本文件")
+    p.set_defaults(func=cmd_requirements)
     return parser
 
 

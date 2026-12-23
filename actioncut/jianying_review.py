@@ -145,8 +145,10 @@ def publish_jianying_review(
         )
     manifest["revision_version"] = rev["current_label"]
     write_json(review_dir / "review_manifest.json", manifest)
+    from .requirements import collect_all_requirements, save_applied_requirements
     from .review import approval_state
 
+    save_applied_requirements(project_dir, applied_summary, version=rev["current_label"])
     payload = {
         "title": title,
         "manifest": manifest,
@@ -154,6 +156,7 @@ def publish_jianying_review(
         "preview": manifest["preview"],
         "revision": rev,
         "revision_history": list_revision_requests(project_dir),
+        "all_requirements": collect_all_requirements(project_dir),
         "stats": {
             "output_duration": round(duration, 6),
             "clip_count": int(clip_count),

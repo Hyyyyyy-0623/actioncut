@@ -456,6 +456,10 @@ def serve_review(project_dir: Path, *, host: str = "127.0.0.1", port: int = 8765
                 from .revisions import list_revision_requests
                 self._json(200, {"requests": list_revision_requests(project_dir)})
                 return
+            if parsed.path == "/api/requirements":
+                from .requirements import collect_all_requirements
+                self._json(200, collect_all_requirements(project_dir))
+                return
             if parsed.path.startswith("/source/"):
                 self._serve_source(unquote(parsed.path[len("/source/"):]))
                 return

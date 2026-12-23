@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.0-beta.2 — 2026-12-24
+
+- Added a complete "all submitted editing requirements" view: `requirements` CLI command, `/api/requirements`, and a persistent review-page section that aggregates intake text, brief rules, applied rules, every revision request (including duration auto-recut, partial results and result notes), and rejected review opinions in chronological order without truncation or deduplication.
+- `publish_jianying_review` now persists applied rules per version under `revisions/applied/`.
+
 ## v0.1.0-beta.1 — 2026-12-24
 
 First public developer preview.

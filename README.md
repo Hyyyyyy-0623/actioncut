@@ -18,6 +18,7 @@ ActionCut 是一个面向 AI Agent 与本地创作者的剪辑工作流 Skill + 
 - **本地审核门禁**：`approval.json` 同时绑定 EDL 与预览文件哈希；任一文件变化都会让旧审核失效。审核前不能导出最终成片。
 - **联动监视器**：点击原素材事件或成片片段可跳转对应时间；已剪入/已删除事件有不同的原素材/成片对照行为。
 - **剪映检视页**：支持剪映原生导出回填、版本号、时长控制、自动重剪需求入口、修改进度（未提交 / 修改中 / 已修改 vN）、全部历史修改意见回顾，以及部分完成 `partial` 状态，避免把未完成的结果冒充全部达成。
+- **已提交的全部剪辑要求一页看全**：`python -m actioncut requirements --project <项目目录>` 或检视页「已提交的全部剪辑要求」区块，按提交顺序完整汇总初始文字需求、brief 逐项规则、本版采用的剪辑要求、全部修改意见（含时长自动重剪参数与部分完成结果）与审核退回意见；重复提交原样保留并标注，不遗漏、不截断。
 - **分日期多工程总览**：同一天的多段源素材可以组成一个独立单日工程。`multi_review.py` 把多个日期工程的视频、回执取舍、独立审核页入口放进一个可筛选的总览页。
 - **最终规格校验**：用户批准后输出 1080×1920 / 9:16 / 30fps / 视频码流目标 6000 kb/s 的 H.264 yuv420p + AAC MP4，并以 `ffprobe` 实测结果为准。
 - **可选的本机剪映草稿桥接**：`jianying-build` 可在 Windows 上生成本机剪映草稿并回读校验轨道/时间线；也可通过 Jianying MCP 由剪映自身完成剪辑与导出。
@@ -30,6 +31,7 @@ actioncut/                   Python 包与 CLI
   scan.py / analysis.py      素材索引、取帧、接触表与信号
   planner.py                 brief + events → EDL 与报告
   render.py                  FFmpeg 预览与最终封装
+  requirements.py            汇总展示已提交的全部剪辑要求
   review.py / revisions.py   本地审核服务、版本指纹、修改进度
   jianying.py                本机剪映草稿生成与回读
   jianying_review.py         剪映原生导出 → ActionCut 检视页
@@ -117,7 +119,12 @@ python examples\make_demo.py --help
 python -m unittest discover -s tests
 ```
 
-单元测试覆盖事件校验、规划倍速与上限、审核哈希门禁、需求文本/表格读取、修改版本状态机以及多日期总览汇总。
+```powershell
+python -m actioncut requirements --project "<项目目录>"            # 中文清单
+python -m actioncut requirements --project "<项目目录>" --json --out "<项目目录>\requirements_all.json"
+```
+
+单元测试覆盖事件校验、规划倍速与上限、审核哈希门禁、需求文本/表格读取、修改版本状态机、已提交的全部剪辑要求汇总与展示，以及多日期总览汇总。
 
 ## 当前限制（Beta）
 
