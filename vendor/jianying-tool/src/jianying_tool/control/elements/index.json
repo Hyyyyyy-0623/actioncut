@@ -1,0 +1,639 @@
+{
+  "version": 1,
+  "captured_on": "2026-09-16",
+  "jianying_version": "11.4.2.f0a65bde0d6",
+  "display_scale": 1.0,
+  "notes": [
+    "坐标均为所在窗口的客户区相对像素，换算屏幕坐标须用 ClientToScreen。",
+    "导出对话框标题为 '导出-<草稿名>'，不含「剪映」，不能按关键词过滤。",
+    "禁用态控件填充色与面板底色相同 (38,38,38)，按颜色检测会漏掉。",
+    "编辑页「导出」按钮实测填充色 (0,77,82)，现有 _is_turquoise 阈值 (b>150,g>140) 命中数为 0。"
+  ],
+  "pages": {
+    "export_dialog": {
+      "window_title_pattern": "^导出-.*",
+      "window_size_when_captured": [
+        640,
+        720
+      ],
+      "elements": {
+        "title_field": {
+          "file": "export_dialog/title_field.png",
+          "box": [
+            440,
+            88,
+            640,
+            114
+          ],
+          "state": "enabled",
+          "size": [
+            200,
+            26
+          ],
+          "description": "标题输入框",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.1403
+          ]
+        },
+        "export_to_field": {
+          "file": "export_dialog/export_to_field.png",
+          "box": [
+            440,
+            125,
+            640,
+            151
+          ],
+          "state": "enabled",
+          "size": [
+            200,
+            26
+          ],
+          "description": "导出至路径输入框，含右侧文件夹按钮",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.1917
+          ]
+        },
+        "ultra_clear_toggle": {
+          "file": "export_dialog/ultra_clear_toggle.png",
+          "box": [
+            340,
+            216,
+            640,
+            240
+          ],
+          "state": "off",
+          "size": [
+            300,
+            24
+          ],
+          "description": "一键超清开关，当前关闭态",
+          "view": "parameters",
+          "at": [
+            0.7656,
+            0.3167
+          ]
+        },
+        "resolution_dropdown": {
+          "file": "export_dialog/resolution_dropdown.png",
+          "box": [
+            440,
+            250,
+            640,
+            276
+          ],
+          "state": "enabled",
+          "size": [
+            200,
+            26
+          ],
+          "description": "分辨率下拉，当前值「原始」",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.3653
+          ]
+        },
+        "enhance_toggle": {
+          "file": "export_dialog/enhance_toggle.png",
+          "box": [
+            340,
+            327,
+            640,
+            351
+          ],
+          "state": "off",
+          "size": [
+            300,
+            24
+          ],
+          "description": "补分辨率开关，当前关闭态",
+          "view": "parameters",
+          "at": [
+            0.7656,
+            0.4708
+          ]
+        },
+        "format_dropdown": {
+          "file": "export_dialog/format_dropdown.png",
+          "box": [
+            440,
+            384,
+            640,
+            410
+          ],
+          "state": "enabled",
+          "size": [
+            200,
+            26
+          ],
+          "description": "格式下拉，当前值 MP4",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.5514
+          ]
+        },
+        "framerate_dropdown": {
+          "file": "export_dialog/framerate_dropdown.png",
+          "box": [
+            440,
+            420,
+            640,
+            440
+          ],
+          "state": "enabled",
+          "size": [
+            200,
+            20
+          ],
+          "description": "帧率下拉。外观比相邻控件暗，但实测可用（60→30→60 选择成功）；此前误标为 disabled，是按外观推断的错误结论",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.5972
+          ]
+        },
+        "cloud_backup_check": {
+          "file": "export_dialog/cloud_backup_check.png",
+          "box": [
+            340,
+            498,
+            640,
+            518
+          ],
+          "state": "unchecked",
+          "size": [
+            300,
+            20
+          ],
+          "description": "成片自动备份至云空间复选框",
+          "view": "parameters",
+          "at": [
+            0.7656,
+            0.7056
+          ]
+        },
+        "audio_export_check": {
+          "file": "export_dialog/audio_export_check.png",
+          "box": [
+            340,
+            552,
+            640,
+            578
+          ],
+          "state": "unchecked",
+          "size": [
+            300,
+            26
+          ],
+          "description": "音频导出复选框",
+          "view": "parameters",
+          "at": [
+            0.7656,
+            0.7847
+          ]
+        },
+        "audio_format_dropdown": {
+          "file": "export_dialog/audio_format_dropdown.png",
+          "box": [
+            440,
+            588,
+            640,
+            614
+          ],
+          "state": "disabled",
+          "size": [
+            200,
+            26
+          ],
+          "description": "音频格式下拉。外观偏暗；未实测是否可选，不要按外观断言其禁用",
+          "view": "parameters",
+          "at": [
+            0.8438,
+            0.8347
+          ]
+        },
+        "confirm_export_button": {
+          "file": "export_dialog/confirm_export_button.png",
+          "box": [
+            466,
+            678,
+            548,
+            714
+          ],
+          "state": "enabled",
+          "size": [
+            82,
+            36
+          ],
+          "description": "对话框底部「导出」按钮（青色）",
+          "view": "parameters",
+          "at": [
+            0.7922,
+            0.9667
+          ]
+        },
+        "cancel_button": {
+          "file": "export_dialog/cancel_button.png",
+          "box": [
+            552,
+            678,
+            622,
+            714
+          ],
+          "state": "enabled",
+          "size": [
+            70,
+            36
+          ],
+          "description": "对话框底部「取消」按钮",
+          "view": "parameters",
+          "at": [
+            0.9172,
+            0.9667
+          ]
+        },
+        "success_close_button": {
+          "file": "export_dialog/success_close_button.png",
+          "box": [
+            549,
+            372,
+            626,
+            402
+          ],
+          "state": "enabled",
+          "size": [
+            77,
+            30
+          ],
+          "description": "导出成功页的「关闭」按钮——安全退出",
+          "view": "success",
+          "at": [
+            0.918,
+            0.5375
+          ]
+        },
+        "success_publish_button": {
+          "file": "export_dialog/success_publish_button.png",
+          "box": [
+            395,
+            372,
+            472,
+            402
+          ],
+          "state": "do_not_click",
+          "size": [
+            77,
+            30
+          ],
+          "description": "导出成功页的「发布」按钮。点击会把内容发布到抖音平台，禁止自动点击",
+          "view": "success",
+          "at": [
+            0.6773,
+            0.5375
+          ]
+        },
+        "label_resolution": {
+          "file": "export_dialog/label_resolution.png",
+          "box": [
+            350,
+            250,
+            445,
+            278
+          ],
+          "state": "label",
+          "view": "parameters",
+          "size": [
+            95,
+            28
+          ],
+          "description": "「分辨率」标签，用于定位该行（行位会随内容位移）",
+          "at": [
+            0.6211,
+            0.3667
+          ]
+        },
+        "label_format": {
+          "file": "export_dialog/label_format.png",
+          "box": [
+            350,
+            384,
+            445,
+            412
+          ],
+          "state": "label",
+          "view": "parameters",
+          "size": [
+            95,
+            28
+          ],
+          "description": "「格式」标签",
+          "at": [
+            0.6211,
+            0.5528
+          ]
+        },
+        "label_framerate": {
+          "file": "export_dialog/label_framerate.png",
+          "box": [
+            350,
+            421,
+            445,
+            449
+          ],
+          "state": "label",
+          "view": "parameters",
+          "size": [
+            95,
+            28
+          ],
+          "description": "「帧率」标签",
+          "at": [
+            0.6211,
+            0.6042
+          ]
+        },
+        "label_title": {
+          "file": "export_dialog/label_title.png",
+          "box": [
+            350,
+            86,
+            445,
+            114
+          ],
+          "state": "label",
+          "view": "parameters",
+          "size": [
+            95,
+            28
+          ],
+          "description": "「标题」标签，用于定位该行",
+          "at": [
+            0.6211,
+            0.1389
+          ]
+        },
+        "label_exportto": {
+          "file": "export_dialog/label_exportto.png",
+          "box": [
+            350,
+            123,
+            445,
+            151
+          ],
+          "state": "label",
+          "view": "parameters",
+          "size": [
+            95,
+            28
+          ],
+          "description": "「导出至」标签，用于定位该行",
+          "at": [
+            0.6211,
+            0.1903
+          ]
+        }
+      },
+      "views": {
+        "parameters": {
+          "size": [
+            640,
+            720
+          ],
+          "fixture": "export_dialog.png"
+        },
+        "success": {
+          "size": [
+            640,
+            415
+          ],
+          "fixture": "export_success.png"
+        }
+      }
+    },
+    "editor": {
+      "window_title_pattern": "^剪映专业版$",
+      "window_size_when_captured": [
+        1936,
+        1048
+      ],
+      "elements": {
+        "export_button": {
+          "file": "editor/export_button.png",
+          "state": "inactive",
+          "size": [
+            62,
+            38
+          ],
+          "description": "编辑页右上角「导出」按钮。窗口激活时填充亮青 (0,193,205)，未激活时变暗为 (0,77,82)——两种外观差异足够大，单一模板无法同时覆盖，因此存为变体",
+          "variants": [
+            {
+              "file": "editor/export_button_active.png",
+              "state": "active",
+              "description": "窗口激活时的亮态"
+            }
+          ],
+          "at": [
+            0.9267,
+            0.0239
+          ]
+        },
+        "material_tab": {
+          "file": "editor/material_tab.png",
+          "box": [
+            18,
+            46,
+            62,
+            74
+          ],
+          "state": "reference",
+          "size": [
+            44,
+            28
+          ],
+          "description": "左侧「素材」标签，编辑页独有",
+          "at": [
+            0.0207,
+            0.0573
+          ]
+        },
+        "draft_params_panel": {
+          "file": "editor/draft_params_panel.png",
+          "box": [
+            1530,
+            46,
+            1650,
+            74
+          ],
+          "state": "anchor",
+          "size": [
+            120,
+            28
+          ],
+          "description": "右栏「草稿参数」标题，编辑页独有",
+          "at": [
+            0.8213,
+            0.0573
+          ]
+        },
+        "timeline_ruler": {
+          "file": "editor/timeline_ruler.png",
+          "box": [
+            1000,
+            590,
+            1300,
+            620
+          ],
+          "state": "anchor",
+          "size": [
+            300,
+            30
+          ],
+          "description": "时间线刻度带，编辑页独有",
+          "at": [
+            0.594,
+            0.5773
+          ]
+        }
+      }
+    },
+    "home": {
+      "window_title_pattern": "^剪映专业版$",
+      "window_size_when_captured": [
+        1168,
+        780
+      ],
+      "role": "anchor_only",
+      "elements": {
+        "start_creating_button": {
+          "file": "home/start_creating_button.png",
+          "box": [
+            554,
+            91,
+            814,
+            143
+          ],
+          "state": "anchor",
+          "size": [
+            260,
+            52
+          ],
+          "description": "开始创作按钮，首页独有",
+          "at": [
+            0.5856,
+            0.15
+          ]
+        },
+        "local_drafts_heading": {
+          "file": "home/local_drafts_heading.png",
+          "box": [
+            245,
+            518,
+            329,
+            542
+          ],
+          "state": "anchor",
+          "size": [
+            84,
+            24
+          ],
+          "description": "「本地草稿」标题，首页独有",
+          "at": [
+            0.2457,
+            0.6795
+          ]
+        },
+        "pro_upgrade_heading": {
+          "file": "home/pro_upgrade_heading.png",
+          "box": [
+            245,
+            312,
+            329,
+            336
+          ],
+          "state": "anchor",
+          "size": [
+            84,
+            24
+          ],
+          "description": "「专业升级」标题，首页独有",
+          "at": [
+            0.2457,
+            0.4154
+          ]
+        }
+      }
+    },
+    "templates": {
+      "window_title_pattern": "^剪映专业版$",
+      "window_size_when_captured": [
+        1168,
+        780
+      ],
+      "role": "anchor_only",
+      "elements": {
+        "template_search_box": {
+          "file": "templates/template_search_box.png",
+          "box": [
+            437,
+            45,
+            957,
+            75
+          ],
+          "state": "reference",
+          "size": [
+            520,
+            30
+          ],
+          "description": "模板页搜索框，模板页独有",
+          "at": [
+            0.5967,
+            0.0769
+          ]
+        },
+        "recommend_tab": {
+          "file": "templates/recommend_tab.png",
+          "box": [
+            246,
+            140,
+            298,
+            164
+          ],
+          "state": "anchor",
+          "size": [
+            52,
+            24
+          ],
+          "description": "「推荐」标签，模板页独有",
+          "at": [
+            0.2329,
+            0.1949
+          ]
+        },
+        "my_templates_button": {
+          "file": "templates/my_templates_button.png",
+          "box": [
+            1061,
+            92,
+            1145,
+            122
+          ],
+          "state": "anchor",
+          "size": [
+            84,
+            30
+          ],
+          "description": "「我的模板」按钮，模板页独有",
+          "at": [
+            0.9443,
+            0.1372
+          ]
+        }
+      }
+    }
+  }
+}

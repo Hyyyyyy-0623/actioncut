@@ -1,0 +1,23 @@
+{
+  "title": "把等待剪掉：星芒动作高光",
+  "theme": "突出主角与星芒的三个关键动作，把入场、助跑和离场压缩成利落的前后呼应；这是对合成演示素材的示例要求，不代表用户的真实 brief。",
+  "target_duration": 17.5,
+  "target_tolerance": 0.03,
+  "target_mode": "at_most",
+  "allow_drop_ordinary": false,
+  "speed_range": [1.0, 1.75],
+  "policy": {
+    "important": {"action": "keep", "speed": 1.0},
+    "ordinary": {
+      "action": "speed",
+      "speed": 1.5,
+      "adjustable": true,
+      "min_speed": 1.0,
+      "max_speed": 1.75
+    },
+    "redundant": {"action": "drop"},
+    "context": {"action": "drop"}
+  },
+  "keep_original_audio": true,
+  "framing": "crop"
+}

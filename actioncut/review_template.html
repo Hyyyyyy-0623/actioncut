@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ActionCut 检阅室 · __TITLE__</title>
+  <style>
+    :root {
+      --bg: #07101c;
+      --panel: rgba(16, 29, 46, .86);
+      --panel-2: #101d2e;
+      --line: rgba(148, 163, 184, .16);
+      --text: #eef5fb;
+      --muted: #96a9bd;
+      --cyan: #38d9e6;
+      --cyan-dim: rgba(56, 217, 230, .13);
+      --amber: #ffbc5c;
+      --amber-dim: rgba(255, 188, 92, .14);
+      --green: #5ee6a8;
+      --green-dim: rgba(94, 230, 168, .13);
+      --rose: #fb7891;
+      --rose-dim: rgba(251, 120, 145, .13);
+      --violet: #a995ff;
+      --radius: 22px;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 5% -5%, rgba(56, 217, 230, .12), transparent 65%),
+        radial-gradient(800px 500px at 96% 6%, rgba(169, 149, 255, .11), transparent 62%),
+        linear-gradient(180deg, #0a1625 0%, var(--bg) 45%, #050b13 100%);
+      font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: var(--cyan); }
+    button, input, textarea { font: inherit; }
+    .wrap { width: min(1240px, calc(100% - 40px)); margin: 0 auto; }
+    .topline {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 0 10px; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .04em; }
+    .mark {
+      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--cyan), #5b8cff);
+      color: #04111d; font-weight: 900; box-shadow: 0 9px 26px rgba(56, 217, 230, .24);
+    }
+    .brand small { display: block; color: var(--muted); font-weight: 400; letter-spacing: .08em; font-size: 11px; }
+    .top-meta { color: var(--muted); font-size: 12px; text-align: right; }
+    .hero {
+      padding: 34px 0 26px;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+    }
+    .eyebrow { color: var(--cyan); font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(31px, 5vw, 56px); line-height: 1.16; margin: 0 0 14px; letter-spacing: -.035em; }
+    .lead { color: var(--muted); max-width: 690px; margin: 0; font-size: 15px; }
+    .status {
+      display: inline-flex; align-items: center; gap: 9px; white-space: nowrap;
+      padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 14px;
+      border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    }
+    .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 5px rgba(148,163,184,.1); }
+    .status.pending { color: var(--amber); border-color: rgba(255,188,92,.3); background: var(--amber-dim); }
+    .status.pending::before { background: var(--amber); box-shadow: 0 0 0 5px rgba(255,188,92,.13); }
+    .status.approved { color: var(--green); border-color: rgba(94,230,168,.3); background: var(--green-dim); }
+    .status.approved::before { background: var(--green); box-shadow: 0 0 0 5px rgba(94,230,168,.13); }
+    .status.rejected { color: var(--rose); border-color: rgba(251,120,145,.3); background: var(--rose-dim); }
+    .status.rejected::before { background: var(--rose); box-shadow: 0 0 0 5px rgba(251,120,145,.13); }
+    .status.stale { color: var(--violet); border-color: rgba(169,149,255,.3); background: rgba(169,149,255,.12); }
+    .status.stale::before { background: var(--violet); }
+    section { margin: 20px 0; }
+    .hero-grid { display: grid; grid-template-columns: minmax(270px, 360px) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+    .card {
+      background: linear-gradient(160deg, rgba(20, 37, 58, .88), rgba(11, 23, 39, .91));
+      border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .video-card { padding: 12px; }
+    .video-shell {
+      aspect-ratio: 9 / 16; border-radius: 16px; overflow: hidden; background: #02060c;
+      display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    video { width: 100%; height: 100%; display: block; object-fit: contain; background: #02060c; }
+    .video-shell video { position: absolute; inset: 0; }
+    .monitor-badge {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2;
+      padding: 8px 11px; border-radius: 11px; pointer-events: none;
+      color: #ecf9ff; background: rgba(4, 13, 24, .82); border: 1px solid rgba(56,217,230,.28);
+      font-size: 11px; line-height: 1.45; backdrop-filter: blur(8px);
+    }
+    .monitor-badge b { color: var(--cyan); }
+    .monitor-badge.source { border-color: rgba(255,188,92,.34); }
+    .monitor-badge.source b { color: var(--amber); }
+    .monitor-modes { display: inline-flex; gap: 4px; }
+    .mode-btn {
+      cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 3px 8px;
+      color: var(--muted); background: rgba(255,255,255,.03); font-size: 11px;
+    }
+    .mode-btn.active { color: #04121a; background: var(--cyan); border-color: var(--cyan); font-weight: 700; }
+    .mode-btn.source.active { background: var(--amber); border-color: var(--amber); }
+    .video-caption { display: flex; justify-content: space-between; gap: 10px; padding: 12px 7px 3px; color: var(--muted); font-size: 12px; }
+    .video-caption strong { color: var(--text); }
+    .overview { padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .overview.compact { padding: 24px; gap: 16px; justify-content: center; }
+    .overview.compact h2 { font-size: clamp(19px, 2.1vw, 27px); margin-bottom: 8px; }
+    .overview.compact .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .overview.compact .stat { padding: 11px 12px; }
+    .overview.compact .stat b { font-size: clamp(18px, 2.2vw, 26px); }
+    .overview.compact .stat span { font-size: 11px; margin-top: 3px; }
+    .overview.compact .lead-note { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 0; }
+    .fold { padding: 0; overflow: hidden; }
+    .fold > summary { cursor: pointer; list-style: none; padding: 20px 25px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary h2 { font-size: clamp(19px, 2.2vw, 26px); margin: 3px 0 0; }
+    .fold > summary small { color: var(--muted); font-size: 12px; display: block; margin-top: 3px; }
+    .fold > summary .fold-arrow { flex: 0 0 auto; color: var(--cyan); font-size: 12px; font-weight: 700; border: 1px solid var(--line); padding: 5px 11px; border-radius: 999px; }
+    .fold[open] > summary { border-bottom: 1px solid var(--line); }
+    .fold[open] > summary .fold-arrow { color: #04121a; background: var(--cyan); border-color: var(--cyan); }
+    .fold-body { padding: 22px 25px 25px; }
+    .kicker { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 7px 0 14px; font-size: clamp(21px, 2.7vw, 31px); line-height: 1.3; letter-spacing: -.02em; }
+    h3 { margin: 0 0 10px; font-size: 15px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .stat { background: rgba(255,255,255,.032); border: 1px solid var(--line); border-radius: 15px; padding: 15px 14px; }
+    .stat b { display: block; font-size: clamp(19px, 2.8vw, 30px); line-height: 1.2; letter-spacing: -.02em; }
+    .stat span { display: block; color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .stat.amber b { color: var(--amber); }
+    .stat.cyan b { color: var(--cyan); }
+    .stat.green b { color: var(--green); }
+    .stat.rose b { color: var(--rose); }
+    .principle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .principle { border-radius: 15px; padding: 14px 14px 13px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
+    .principle .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 7px; }
+    .principle strong { font-size: 14px; }
+    .principle p { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+    .dot.important { background: var(--amber); } .dot.ordinary { background: var(--cyan); } .dot.redundant { background: var(--rose); }
+    .workflow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 12px; padding-top: 4px; }
+    .workflow span { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.025); }
+    .workflow i { color: #4d6379; font-style: normal; }
+    .section-head { display: flex; justify-content: space-between; gap: 20px; align-items: flex-end; margin-bottom: 14px; }
+    .section-head h2 { margin-bottom: 4px; }
+    .section-head p { color: var(--muted); font-size: 13px; margin: 0; }
+    .panel { padding: 25px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; color: var(--muted); font-size: 12px; }
+    .legend span { display: inline-flex; gap: 7px; align-items: center; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .swatch.important { background: var(--amber); } .swatch.ordinary { background: var(--cyan); } .swatch.redundant { background: var(--rose); } .swatch.context { background: #76879a; }
+    .timeline-group + .timeline-group { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .timeline-title { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    .timeline-title strong { color: var(--text); font-size: 14px; }
+    .source-lane { display: grid; grid-template-columns: minmax(110px, 180px) 1fr; gap: 13px; align-items: center; margin: 9px 0; }
+    .lane-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+    .lane-label b { display: inline-block; color: var(--cyan); margin-right: 6px; font-size: 11px; }
+    .lane { position: relative; height: 39px; background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .ev-block {
+      position: absolute; top: 4px; bottom: 4px; border: 0; border-radius: 6px; cursor: default;
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 7px;
+      color: #07101c; font-weight: 800; font-size: 11px; text-align: left; opacity: .94;
+    }
+    .ev-block { cursor: pointer; transition: filter .15s ease, box-shadow .15s ease; }
+    .ev-block:hover { filter: brightness(1.16); z-index: 2; }
+    .ev-block.active { z-index: 3; box-shadow: 0 0 0 3px #f8fbff, 0 0 0 6px rgba(56,217,230,.45); filter: brightness(1.15); }
+    .ev-block.important { background: var(--amber); } .ev-block.ordinary { background: var(--cyan); } .ev-block.redundant { background: var(--rose); } .ev-block.context { background: #8797a9; }
+    .ev-block.dropped { opacity: .45; background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(2,8,15,.35) 5px 7px); }
+    .output-lane { display: flex; height: 56px; border-radius: 12px; overflow: hidden; gap: 1px; background: rgba(255,255,255,.035); padding: 3px; }
+    .out-seg { min-width: 0; flex: 0 0 auto; border: 0; border-radius: 5px; padding: 0 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #06121a; font-size: 11px; font-weight: 800; cursor: pointer; transition: filter .15s ease, box-shadow .15s ease; }
+    .out-seg:hover { filter: brightness(1.2); position: relative; z-index: 2; }
+    .out-seg.active { box-shadow: inset 0 0 0 3px #f8fbff, 0 0 0 2px var(--cyan); filter: brightness(1.16); position: relative; z-index: 3; }
+    .out-seg.important { background: linear-gradient(135deg, #ffd183, var(--amber)); } .out-seg.ordinary { background: linear-gradient(135deg, #8deaf1, var(--cyan)); } .out-seg.context { background: #99a8b7; }
+    .empty-note { color: var(--muted); font-size: 13px; padding: 10px 0; }
+    .warning-box { padding: 16px 18px; border-radius: 15px; background: var(--amber-dim); border: 1px solid rgba(255,188,92,.27); color: #ffdca7; font-size: 13px; margin-bottom: 16px; }
+    .warning-box b { display: block; margin-bottom: 4px; color: var(--amber); }
+    .click-hint { color: var(--muted); font-size: 12px; margin: -4px 0 13px; line-height: 1.65; }
+    .click-hint b { color: var(--cyan); font-weight: 700; }
+    .duration-control { margin-top: 20px; border-color: rgba(169,149,255,.25); background: linear-gradient(145deg, rgba(26,33,66,.92), rgba(12,22,41,.95)); }
+    .duration-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+    .duration-number { font-size: clamp(25px,4vw,43px); font-weight: 800; letter-spacing: -.03em; margin: 2px 0 1px; }
+    .duration-number small { color: var(--muted); font-size: 13px; font-weight: 400; letter-spacing: 0; margin-left: 8px; }
+    .duration-status { color: var(--muted); font-size: 12px; }
+    .duration-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 11px 15px; margin-top: 17px; }
+    .duration-form label.field { min-width: 132px; }
+    .duration-form select, .duration-form input[type=number] {
+      border: 1px solid var(--line); border-radius: 10px; color: var(--text);
+      background: rgba(4,13,24,.58); padding: 9px 11px; outline: none; font: inherit; font-size: 13px;
+    }
+    .duration-form select:focus, .duration-form input[type=number]:focus { border-color: var(--cyan); }
+    .time-parts { display: flex; gap: 5px; align-items: center; }
+    .time-parts input { width: 68px; text-align: center; }
+    .time-parts span { color: var(--muted); font-size: 12px; }
+    .dur-options { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 13px; }
+    .dur-check { display: inline-flex; align-items: flex-start; gap: 8px; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .dur-check input { accent-color: #a995ff; margin-top: 2px; }
+    .dur-max { width: 58px !important; padding: 3px 6px !important; margin: 0 3px; }
+    .duration-message { margin-top: 12px; min-height: 20px; color: var(--muted); font-size: 12px; }
+    .duration-message.error { color: var(--rose); }
+    .duration-message.ok { color: var(--green); }
+    .btn.duration { background: linear-gradient(135deg,#b5a7ff,#8d7bf2); color: #100a2d; border-color: transparent; box-shadow: 0 8px 22px rgba(141,123,242,.18); }
+    .btn.duration:disabled { opacity:.55; box-shadow:none; }
+    #eventRows tr { cursor: pointer; }
+    #eventRows tr:hover td { background: rgba(56,217,230,.045); }
+    .table-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip { border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.03); color: var(--muted); padding: 6px 13px; cursor: pointer; font-size: 12px; }
+    .chip:hover, .chip.active { color: #04121a; background: var(--cyan); border-color: var(--cyan); font-weight: 700; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 15px; }
+    table { border-collapse: collapse; width: 100%; min-width: 880px; font-size: 13px; }
+    th { text-align: left; padding: 12px 13px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .05em; background: rgba(255,255,255,.035); white-space: nowrap; }
+    td { padding: 14px 13px; vertical-align: top; border-top: 1px solid var(--line); }
+    tbody tr.dropped td { background: rgba(251,120,145,.035); }
+    tbody tr.hidden { display: none; }
+    .eid { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--cyan); font-weight: 700; }
+    .source-line { color: var(--muted); font-size: 11px; white-space: nowrap; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 3px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge.important { background: var(--amber-dim); color: var(--amber); } .badge.ordinary { background: var(--cyan-dim); color: var(--cyan); } .badge.redundant { background: var(--rose-dim); color: var(--rose); } .badge.context { background: rgba(148,163,184,.12); color: #b2c0d0; }
+    .out-inline { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 5px; white-space: nowrap; }
+    .verdict { font-weight: 700; } .verdict.keep { color: var(--green); } .verdict.drop { color: var(--rose); }
+    .reason { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .small-mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 11px; }
+    .spec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-top: 18px; }
+    .spec-item { padding: 13px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255,255,255,.026); }
+    .spec-item span { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .spec-item b { font-size: 15px; letter-spacing: -.01em; }
+    .decision { padding: 27px; border-color: rgba(56,217,230,.24); background: linear-gradient(145deg, rgba(18,44,61,.9), rgba(10,24,40,.94)); }
+    .decision h2 { margin-bottom: 6px; }
+    .decision p { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    .form-row { display: grid; grid-template-columns: 210px 1fr; gap: 15px; margin-bottom: 14px; }
+    label.field span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    input[type=text], textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 12px; color: var(--text);
+      background: rgba(4, 13, 24, .58); padding: 11px 13px; outline: none;
+    }
+    input[type=text]:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,217,230,.12); }
+    textarea { resize: vertical; min-height: 77px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+    .btn { cursor: pointer; border: 1px solid var(--line); border-radius: 12px; padding: 11px 18px; font-weight: 800; color: var(--text); background: rgba(255,255,255,.045); }
+    .btn:disabled { opacity: .45; cursor: wait; }
+    .btn.approve { color: #042015; border-color: transparent; background: linear-gradient(135deg, #76efb6, var(--green)); box-shadow: 0 9px 26px rgba(94,230,168,.17); }
+    .btn.reject { color: var(--rose); border-color: rgba(251,120,145,.35); background: var(--rose-dim); }
+    .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+    .receipt { display: flex; gap: 16px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.033); }
+    .receipt.approved { border-color: rgba(94,230,168,.3); background: var(--green-dim); }
+    .receipt.rejected { border-color: rgba(251,120,145,.3); background: var(--rose-dim); }
+    .receipt.stale { border-color: rgba(169,149,255,.3); background: rgba(169,149,255,.1); }
+    .receipt-icon { font-size: 25px; line-height: 1.2; }
+    .receipt b { display: block; margin-bottom: 3px; }
+    .receipt p { margin: 0 0 4px; color: var(--text); }
+    .receipt small { color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; transition: .22s ease; background: #e4f8fc; color: #05131f; padding: 11px 17px; border-radius: 12px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 38px rgba(0,0,0,.35); z-index: 10; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    details.evidence { background: rgba(255,255,255,.022); border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px; }
+    details.evidence summary { cursor: pointer; font-weight: 700; }
+    details.evidence p { color: var(--muted); font-size: 12px; }
+    .sheet-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 12px; }
+    .sheet-grid figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #07101c; }
+    .sheet-grid img { display: block; width: 100%; height: auto; }
+    .sheet-grid figcaption { padding: 8px 11px; color: var(--muted); font-size: 11px; }
+    footer { padding: 35px 0 45px; color: #74889c; font-size: 12px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .video-card { max-width: 400px; margin: 0 auto; width: 100%; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .principle-grid { grid-template-columns: 1fr; }
+      .spec-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-row { grid-template-columns: 1fr; }
+      .duration-form { align-items: stretch; }
+      .duration-form label.field { flex: 1 1 160px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .hint { margin-left: 0; width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 24px, 1240px); }
+      .panel, .overview, .decision { padding: 19px; }
+      .top-meta { display: none; }
+      .source-lane { grid-template-columns: 1fr; gap: 5px; }
+      .lane-label { padding-left: 2px; }
+      .spec-grid { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand"><div class="mark">A</div><div>ACTIONCUT<small>动作精剪 · 剪映工作流</small></div></div>
+      <div class="top-meta">检阅版本 <span id="stamp" class="small-mono"></span><br><span id="manifestShort"></span></div>
+    </div>
+
+    <header class="hero">
+      <div>
+        <div class="eyebrow">Review Room · 先检阅，再封装</div>
+        <h1 id="title"></h1>
+        <p class="lead">这是一版可播放的剪阅稿：先核对事件识别、动作保留与倍速取舍。你确认前不会输出最终成片；任何时间线改动都会让旧审核失效。</p>
+      </div>
+      <div id="statusPill" class="status"></div>
+    </header>
+
+    <main>
+      <section class="hero-grid">
+        <div class="card video-card">
+          <div class="video-shell">
+            <video id="previewVideo" controls playsinline preload="metadata" poster="poster.jpg"></video>
+            <video id="sourceVideo" controls playsinline preload="metadata" style="display:none"></video>
+            <div class="monitor-badge" id="monitorBadge">点击下方时间线或事件表，监视窗口会跳到对应画面</div>
+          </div>
+          <div class="video-caption">
+            <span id="monitorCaption"><strong>检阅预览</strong> · 有声 · 30fps</span>
+            <span class="monitor-modes"><button class="mode-btn active" id="modePreviewBtn">成片预览</button><button class="mode-btn source" id="modeSourceBtn">原素材片段</button></span>
+          </div>
+          <div class="video-caption" style="padding-top:2px"><span>点击跳转；悬停查看时间码</span><span id="previewMeta"></span></div>
+        </div>
+
+        <div class="card overview compact">
+          <div>
+            <div class="kicker">当前版本概览</div>
+            <h2 id="overviewHeadline"></h2>
+            <div class="stats" id="stats"></div>
+          </div>
+          <p class="lead-note">本页只做检视与审核：点击时间线即可对看成片画面和原素材；需要修改要求或粗剪时，由助手在剪映中调整，再同步新版到这里重新检阅。</p>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="section-head">
+          <div><div class="kicker">Edit in Context</div><h2>从原素材到成片的时间线</h2><p>上方是每段素材里实际发生的事件；下方是剪掉冗余、改变节奏后的成片结构。</p></div>
+          <div class="legend"><span><i class="swatch important"></i>重要动作</span><span><i class="swatch ordinary"></i>普通动作</span><span><i class="swatch redundant"></i>冗余动作</span><span><i class="swatch context"></i>语境素材</span></div>
+        </div>
+        <div class="click-hint"><b>点击成片片段</b> → 监视窗口跳到成片对应时间；<b>点原素材事件</b> → 已剪入的跳成片，已删的切原片。窄块悬停看完整信息。</div>
+        <div id="warnings"></div>
+        <div class="timeline-group">
+          <div class="timeline-title"><strong>原素材时间线 · 全事件</strong><span>斜纹块 = 已删除 / 未剪入；悬停查看事件</span></div>
+          <div id="sourceTimeline"></div>
+        </div>
+        <div class="timeline-group">
+          <div class="timeline-title"><strong>成片输出时间线</strong><span id="outTimelineMeta"></span></div>
+          <div id="outputTimeline" class="output-lane"></div>
+        </div>
+      </section>
+
+      <details class="card fold">
+        <summary><div><div class="kicker">Decision Ledger</div><h2>逐事件决策</h2><small>保留、倍速、删除原因；共 <span id="decisionCount"></span> 条，展开查看，点击行可跳转</small></div><span class="fold-arrow">展开 / 收起</span></summary>
+        <div class="fold-body">
+          <div class="table-tools" id="tableTools"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>事件</th><th>素材 / 源时间</th><th>发生了什么</th><th>角色 · 重要度</th><th>成片时间</th><th>剪辑决定</th></tr></thead>
+              <tbody id="eventRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="card fold">
+        <summary><div><div class="kicker">Evidence</div><h2>接触表证据</h2><small>原素材粗筛依据 · <span id="sheetCount"></span> 张带时间码的逐帧表</small></div><span class="fold-arrow">展开 / 收起</span></summary>
+        <div class="fold-body">
+          <p style="color:var(--muted);font-size:12px;margin:0 0 12px">用于核对标注是否遗漏或误判；如需调整，退回并指出具体时间或描述即可。</p>
+          <div class="sheet-grid" id="sheetGrid"></div>
+        </div>
+      </details>
+
+      <section class="card decision" id="review">
+        <div id="decisionArea"></div>
+        <div class="toast" id="toast"></div>
+      </section>
+    </main>
+
+    <footer><span>ActionCut 0.1.0 · 本地检阅，不上传素材</span><span>审核通过后输出：1080×1920 · 9:16 · 30fps · H.264 6000 kb/s</span></footer>
+  </div>
+
+  <script>
+    const DATA = __REVIEW_DATA__;
+    const $ = (sel) => document.querySelector(sel);
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const roleLabels = {important:"重要动作", ordinary:"普通动作", redundant:"冗余动作", context:"语境素材"};
+    const sum = DATA.edl.summary;
+    const fmt = (t, short=false) => {
+      const ms = Math.max(0, Math.round(Number(t) * 1000));
+      const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000), s = Math.floor(ms % 60000 / 1000), milli = ms % 1000;
+      if (short) return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(milli).padStart(3,"0")}`;
+      return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}.${String(milli).padStart(3,"0")}`;
+    };
+    const shortTime = (t) => fmt(t, true);
+    const hashShort = (value) => value ? value.slice(0, 12) : "—";
+
+    document.title = `ActionCut 检阅室 · ${DATA.title}`;
+    $("#title").textContent = DATA.title;
+    $("#stamp").textContent = new Date(DATA.manifest.published_at).toLocaleString("zh-CN", {hour12:false});
+    $("#manifestShort").textContent = `预览指纹 ${hashShort(DATA.manifest.preview_sha256)}`;
+    const previewVideo = $("#previewVideo");
+    const sourceVideo = $("#sourceVideo");
+    const monitor = {mode:"preview", sourceId:null, activeEvent:null, activeSegment:null};
+    const segmentById = Object.fromEntries(DATA.edl.segments.map((s) => [s.id, s]));
+    const eventById = Object.fromEntries(DATA.events.map((e) => [e.id, e]));
+    previewVideo.src = DATA.manifest.preview.file;
+    $("#previewMeta").textContent = `${DATA.manifest.preview.width}×${DATA.manifest.preview.height} · ${shortTime(DATA.manifest.preview.duration)}`;
+
+    function monitorBadge(html, isSource=false) {
+      const node = $("#monitorBadge");
+      node.innerHTML = html;
+      node.classList.toggle("source", isSource);
+    }
+    function setMonitorMode(mode) {
+      monitor.mode = mode;
+      const source = mode === "source";
+      previewVideo.style.display = source ? "none" : "block";
+      sourceVideo.style.display = source ? "block" : "none";
+      if (source) previewVideo.pause(); else sourceVideo.pause();
+      $("#modePreviewBtn").classList.toggle("active", !source);
+      $("#modeSourceBtn").classList.toggle("active", source);
+      $("#monitorCaption").innerHTML = source
+        ? "<strong>原素材片段</strong> · 点原素材时间线任意事件跳转 · 可拖动进度"
+        : "<strong>检阅预览</strong> · 有声 · 30fps";
+      if (!source) {
+        previewVideo.play().catch(()=>{});
+      }
+    }
+    function scrollToMonitor() {
+      const node = $(".video-card");
+      const r = node.getBoundingClientRect();
+      if (r.top < 8 || r.bottom > window.innerHeight - 8) node.scrollIntoView({behavior:"smooth", block:"center"});
+    }
+    function clearMonitorHighlights() {
+      document.querySelectorAll(".ev-block.active, .out-seg.active").forEach((n)=>n.classList.remove("active"));
+    }
+    function seekPreview(segment, eventId=null) {
+      if (!segment) return;
+      setMonitorMode("preview");
+      clearMonitorHighlights();
+      monitor.activeSegment = segment.id;
+      monitor.activeEvent = eventId || (segment.event_ids || [])[0] || null;
+      const offset = Math.min(0.08, Math.max(0, segment.timeline_duration * 0.12));
+      const t = Math.min(Math.max(0, segment.timeline_in + offset), Math.max(0, DATA.manifest.preview.duration - 0.05));
+      const applySeek = () => {
+        try { previewVideo.currentTime = t; } catch (_err) {}
+        previewVideo.play().catch(()=>{});
+      };
+      if (previewVideo.readyState >= 1) applySeek();
+      else previewVideo.addEventListener("loadedmetadata", applySeek, {once:true});
+      const outBtn = document.querySelector(`.out-seg[data-seg="${CSS.escape(segment.id)}"]`);
+      if (outBtn) outBtn.classList.add("active");
+      for (const eid of segment.event_ids || []) {
+        const b = document.querySelector(`.ev-block[data-event="${CSS.escape(eid)}"]`);
+        if (b) b.classList.add("active");
+      }
+      monitorBadge(`<b>成片 ${esc(segment.id)} · ×${esc(segment.speed)}</b> · ${shortTime(segment.timeline_in)} → ${shortTime(segment.timeline_out)}<br>${esc(segment.description)}`);
+      scrollToMonitor();
+    }
+    function playSource(ev) {
+      if (!ev) return;
+      const switchingSource = monitor.sourceId !== ev.source_id;
+      monitor.sourceId = ev.source_id;
+      monitor.sourceTarget = Math.max(0, ev.start + 0.03);
+      monitor.activeEvent = ev.id;
+      setMonitorMode("source");
+      clearMonitorHighlights();
+      const b = document.querySelector(`.ev-block[data-event="${CSS.escape(ev.id)}"]`);
+      if (b) b.classList.add("active");
+      const applySeek = () => {
+        try { sourceVideo.currentTime = monitor.sourceTarget; } catch (_err) {}
+        sourceVideo.play().catch(()=>{});
+      };
+      if (switchingSource) {
+        sourceVideo.src = `/source/${encodeURIComponent(ev.source_id)}`;
+        sourceVideo.load();
+        sourceVideo.addEventListener("loadedmetadata", applySeek, {once:true});
+      } else if (sourceVideo.readyState >= 1) {
+        applySeek();
+      } else {
+        sourceVideo.addEventListener("loadedmetadata", applySeek, {once:true});
+      }
+      monitorBadge(`<b>原素材 ${esc(ev.source_id)} · ${shortTime(ev.start)} → ${shortTime(ev.end)}</b><br>${esc(ev.id)} · ${esc(ev.description)}${ev.outcome === "dropped" ? " · 未进入成片" : ""}`, true);
+      scrollToMonitor();
+    }
+    function activateSourceEvent(ev) {
+      if (!ev) return;
+      if (monitor.mode === "source") { playSource(ev); return; }
+      if (ev.outcome === "kept" && ev.segment_id && segmentById[ev.segment_id]) {
+        seekPreview(segmentById[ev.segment_id], ev.id);
+      } else {
+        toast("该事件未剪入成片，已切到原素材对应片段");
+        playSource(ev);
+      }
+    }
+    $("#modePreviewBtn").addEventListener("click", () => {
+      if (monitor.mode !== "preview") {
+        setMonitorMode("preview");
+        monitorBadge("点击下方时间线或事件表，监视窗口会跳到对应画面");
+      }
+    });
+    $("#modeSourceBtn").addEventListener("click", () => {
+      const fallback = monitor.activeEvent ? eventById[monitor.activeEvent] : DATA.events[0];
+      if (fallback) playSource(fallback);
+    });
+
+    const statusLabels = {pending:"待你审核", approved:"已审核通过", rejected:"已退回调整", stale:"版本已变化 · 待复审"};
+    function setStatus(status) {
+      const pill = $("#statusPill");
+      pill.className = `status ${status}`;
+      pill.textContent = statusLabels[status] || "待你审核";
+    }
+    setStatus(DATA.approval.effective ? DATA.approval.status : "pending");
+
+    $("#overviewHeadline").textContent = "粗剪版本，一屏检视。";
+    $("#stats").innerHTML = [
+      {cls:"cyan", value:shortTime(sum.output_duration), label:"成片预览时长"},
+      {cls:"amber", value:`${sum.kept_segments} 段`, label:`保留片段 · 共 ${sum.annotated_events} 个事件`},
+      {cls:"rose", value:sum.events_removed, label:`已删除事件 · ${sum.removed_event_seconds.toFixed(1)}s`}
+    ].map((item)=>`<div class="stat ${item.cls}"><b>${esc(item.value)}</b><span>${esc(item.label)}</span></div>`).join("");
+
+    if ((DATA.edl.warnings || []).length) {
+      $("#warnings").innerHTML = `<div class="warning-box"><b>规则提示</b>${DATA.edl.warnings.map(esc).join("<br>")}</div>`;
+    }
+
+    // Source lanes: every annotated event sits on its real source clock.
+    $("#sourceTimeline").innerHTML = DATA.videos.map((v) => {
+      const events = DATA.events.filter((e) => e.source_id === v.video_id);
+      const blocks = events.map((e) => {
+        const left = Math.max(0, e.start / v.duration * 100);
+        const width = Math.max(1.0, (e.end - e.start) / v.duration * 100);
+        const dropped = e.outcome === "dropped" ? " dropped" : "";
+        const tip = `${e.id} · ${roleLabels[e.role]} · ${shortTime(e.start)}–${shortTime(e.end)} · ${e.description} · ${e.outcome === "kept" ? "剪入 ×" + e.speed : "删除"}`;
+        const shortLabel = e.id.includes("-R") ? e.id.split("-").pop() : e.id.replace(/^E0*/, "");
+        const text = width >= 3.3 ? shortLabel : "";
+        return `<button class="ev-block ${esc(e.role)}${dropped}" data-event="${esc(e.id)}" style="left:${left.toFixed(4)}%;width:${width.toFixed(4)}%" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(text)}</button>`;
+      }).join("");
+      return `<div class="source-lane"><div class="lane-label" title="${esc(v.filename)}"><b>${esc(v.video_id)}</b>${esc(v.filename)}</div><div class="lane">${blocks}<span style="position:absolute;right:8px;top:10px;font-size:10px;color:#6e8296;pointer-events:none">${shortTime(v.duration)}</span></div></div>`;
+    }).join("");
+    $("#sourceTimeline").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".ev-block"); if (!btn) return;
+      activateSourceEvent(eventById[btn.dataset.event]);
+    });
+
+    // Output lane: only clips that survive the cut.
+    const totalOut = sum.output_duration || 1;
+    $("#outputTimeline").innerHTML = DATA.edl.segments.map((s) => {
+      const w = s.timeline_duration / totalOut * 100;
+      const tip = `${s.id} · ${roleLabels[s.role]} · ${s.description} · ×${s.speed} · ${fmt(s.timeline_in)}–${fmt(s.timeline_out)}`;
+      const text = w >= 3.6 ? s.id.replace(/^S0*/, "S") : "";
+      return `<button class="out-seg ${esc(s.role)}" data-seg="${esc(s.id)}" style="flex:${Math.max(w, 0.22).toFixed(4)} 1 0" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(text)}</button>`;
+    }).join("");
+    $("#outputTimeline").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".out-seg"); if (!btn) return;
+      seekPreview(segmentById[btn.dataset.seg]);
+    });
+    $("#outTimelineMeta").textContent = `${DATA.edl.segments.length} 段 · ${shortTime(totalOut)} · 点击片段跳转预览`;
+
+    // Event table and filters.
+    const filters = [
+      ["all","全部事件"], ["important","重要动作"], ["ordinary","普通动作"], ["dropped","已删除"]
+    ];
+    $("#tableTools").innerHTML = filters.map(([key,label],i)=>`<button class="chip${i===0?" active":""}" data-filter="${key}">${label}</button>`).join("");
+    $("#eventRows").innerHTML = DATA.events.map((e)=>{
+      const kept = e.outcome === "kept";
+      const outText = kept ? `${shortTime(e.timeline_in)} – ${shortTime(e.timeline_out)}` : "— 不进入成片 —";
+      const noteFlags = [...(e.flags || []), ...((e.needs_review || []).map((x) => `待复核：${x}`))];
+      const flags = noteFlags.length ? `<div class="reason">${noteFlags.map(esc).join(" · ")}</div>` : "";
+      return `<tr data-event="${esc(e.id)}" data-role="${esc(e.role)}" data-outcome="${esc(e.outcome)}" class="${kept?"":"dropped"}">
+        <td><span class="eid">${esc(e.id)}</span></td>
+        <td><div>${esc(e.source_id)} · ${esc(e.source_filename)}</div><div class="source-line">${shortTime(e.start)} – ${shortTime(e.end)}</div></td>
+        <td><div>${esc(e.description)}</div>${flags}</td>
+        <td><span class="badge ${esc(e.role)}">${esc(roleLabels[e.role])}</span><div class="source-line">重要度 ${esc(e.importance)} / 5</div></td>
+        <td><div class="out-inline">${esc(outText)}</div></td>
+        <td><div class="verdict ${kept?"keep":"drop"}">${kept ? `剪入 ${esc(e.segment_id)} · ×${esc(e.speed)}` : "删除"}</div><div class="reason">${esc(e.decision_reason)}</div></td>
+      </tr>`;
+    }).join("");
+    $("#tableTools").addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".chip"); if (!btn) return;
+      document.querySelectorAll(".chip").forEach((b)=>b.classList.toggle("active", b===btn));
+      const key = btn.dataset.filter;
+      document.querySelectorAll("#eventRows tr").forEach((tr)=>{
+        tr.classList.toggle("hidden", !(key === "all" || (key === "dropped" ? tr.dataset.outcome === "dropped" : tr.dataset.role === key)));
+      });
+    });
+    $("#eventRows").addEventListener("click", (ev) => {
+      if (ev.target.closest("a,button,input,select,textarea")) return;
+      const tr = ev.target.closest("tr[data-event]"); if (!tr) return;
+      activateSourceEvent(eventById[tr.dataset.event]);
+    });
+
+    $("#sheetCount").textContent = DATA.sheets.length;
+    $("#decisionCount").textContent = DATA.events.length;
+    $("#sheetGrid").innerHTML = DATA.sheets.map((s)=>`<figure><a href="${esc(s.file)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(s.file)}" alt="${esc(s.label)}"></a><figcaption>${esc(s.label)} · 点击查看原图</figcaption></figure>`).join("");
+
+    function toast(message) {
+      const node = $("#toast"); node.textContent = message; node.classList.add("show"); setTimeout(()=>node.classList.remove("show"), 2800);
+    }
+
+    let durationPollTimer = null;
+    function durationParts(seconds) {
+      const total = Math.max(0, Math.round(Number(seconds) || 0));
+      return {h: Math.floor(total / 3600), m: Math.floor(total % 3600 / 60), s: total % 60};
+    }
+    function showDurationMessage(text, cls="") {
+      const node = $("#durationMessage"); node.textContent = text; node.className = `duration-message ${cls}`;
+    }
+    function initDurationControl() {
+      const dc = DATA.duration_control || {};
+      const current = Number(dc.current_duration || sum.output_duration || 0);
+      const originallyUnlimited = dc.target_duration == null;
+      $("#currentDurationNumber").innerHTML = `${esc(fmt(current))}<small>当前成片预览时长 · ${esc(shortTime(current))}</small>`;
+      const modeEl = $("#durationMode");
+      modeEl.value = dc.target_mode || "unlimited";
+      const tparts = durationParts(dc.target_duration == null ? Math.round(current) : dc.target_duration);
+      $("#durH").value = tparts.h; $("#durM").value = tparts.m; $("#durS").value = tparts.s;
+      $("#allowSpeedup").checked = !!dc.allow_speedup;
+      $("#allowDrop").checked = !!dc.allow_drop_ordinary;
+      $("#durMaxSpeed").value = dc.max_speed || 2;
+      if (dc.target_duration == null) {
+        showDurationMessage("当前按动作规则精剪，不设时长限制。需要控制总时长时，在上方选择“上限”或“精确目标”。");
+      } else {
+        showDurationMessage(`当前要求：${dc.target_mode === "exact" ? "精确" : "不超过"} ${fmt(dc.target_duration)}（容差±${dc.target_tolerance ?? 0.1}s）。`);
+      }
+      function syncEnabled() {
+        const unlimited = modeEl.value === "unlimited";
+        for (const id of ["durH","durM","durS","allowSpeedup","allowDrop","durMaxSpeed"]) $(`#${id}`).disabled = unlimited;
+        $("#applyDurationBtn").textContent = unlimited ? (originallyUnlimited ? "按当前规则重新生成预览" : "恢复不设时长限制") : "按此时长重新生成预览";
+      }
+      modeEl.addEventListener("change", syncEnabled);
+      syncEnabled();
+
+      async function pollDuration() {
+        try {
+          const r = await fetch("/api/duration/status", {cache:"no-store"});
+          const st = await r.json();
+          if (st.running) {
+            showDurationMessage(st.message || "正在重新计算时长并渲染预览，请保持此页面打开…");
+            durationPollTimer = setTimeout(pollDuration, 1800);
+            return;
+          }
+          $("#applyDurationBtn").disabled = false;
+          if (st.error) {
+            showDurationMessage(st.error, "error");
+            toast("无法按该时长生成预览，请查看说明");
+            return;
+          }
+          if (st.result && st.result.ok) {
+            showDurationMessage(st.result.message || "新预览已生成，正在刷新…", "ok");
+            toast("已按新时长生成预览，正在刷新…");
+            setTimeout(()=>location.reload(), 900);
+            return;
+          }
+          showDurationMessage(st.message || "就绪");
+        } catch (err) {
+          $("#applyDurationBtn").disabled = false;
+          showDurationMessage("无法连接本地 ActionCut 服务：" + err.message, "error");
+        }
+      }
+      $("#applyDurationBtn").addEventListener("click", async () => {
+        const mode = modeEl.value;
+        let targetSeconds = null;
+        if (mode !== "unlimited") {
+          const h = Number($("#durH").value || 0), m = Number($("#durM").value || 0), s = Number($("#durS").value || 0);
+          targetSeconds = h * 3600 + m * 60 + s;
+          if (!(targetSeconds > 0)) { showDurationMessage("请输入大于 0 的目标时长。", "error"); return; }
+        }
+        const allowSpeedup = $("#allowSpeedup").checked;
+        const maxSpeed = Number($("#durMaxSpeed").value || 2);
+        const allowDrop = $("#allowDrop").checked;
+        if (targetSeconds != null) {
+          let msg = `将目标设为${mode === "exact" ? "精确" : "不超过"} ${fmt(targetSeconds)}，ActionCut 会重新计算 EDL 并重新渲染预览。`;
+          if (allowSpeedup) msg += `\n允许在最高 ${maxSpeed}× 内提高普通动作倍速。`;
+          if (allowDrop) msg += "\n允许舍弃低优先级普通动作。";
+          if (!confirm(msg + "\n\n继续吗？")) return;
+        } else if (!confirm("将恢复为不设时长限制，并重新按动作规则生成预览。继续吗？")) return;
+        $("#applyDurationBtn").disabled = true;
+        showDurationMessage("正在提交时长设置…");
+        try {
+          const r = await fetch("/api/duration", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode, target_seconds:targetSeconds, allow_speedup:allowSpeedup, max_speed:maxSpeed, allow_drop_ordinary:allowDrop})});
+          const out = await r.json();
+          if (!r.ok || !out.ok) throw new Error(out.error || "提交失败");
+          showDurationMessage(out.message || "正在重新计算时长并渲染预览…");
+          durationPollTimer = setTimeout(pollDuration, 1000);
+        } catch (err) {
+          $("#applyDurationBtn").disabled = false;
+          showDurationMessage(err.message || "提交失败", "error");
+        }
+      });
+      // Reconnect to a job already running if the page is refreshed.
+      fetch("/api/duration/status", {cache:"no-store"}).then((r)=>r.json()).then((st)=>{
+        if (st.running) { $("#applyDurationBtn").disabled = true; showDurationMessage(st.message || "正在重新渲染预览…"); durationPollTimer = setTimeout(pollDuration, 1800); }
+      }).catch(()=>{});
+    }
+    if ($("#durationControl")) initDurationControl();
+
+    function renderDecision() {
+      const a = DATA.approval;
+      if (a.effective) {
+        const ok = a.status === "approved";
+        const r = a.record || {};
+        $("#decisionArea").innerHTML = `<div class="kicker">Review Decision</div><h2>${ok ? "审核通过，时间线已锁定。" : "已退回调整。"}</h2>
+          <div class="receipt ${esc(a.status)}"><div class="receipt-icon">${ok ? "✓" : "↩"}</div><div>
+            <b>${ok ? "批准封装当前检阅版本" : "请求修改后重新检阅"}</b>
+            <p>${esc(r.note || (ok ? "未填写附加意见。" : "未填写退回原因。"))}</p>
+            <small>审阅人：${esc(r.reviewer)} · ${new Date(r.decided_at).toLocaleString("zh-CN", {hour12:false})} · EDL ${hashShort(r.edl_sha256)}</small>
+          </div></div>${ok ? `<p style="margin-top:15px">这张回执只对指纹为 ${hashShort(a.record.edl_sha256)} 的版本有效。现在可以返回对话告知已通过，让助手执行最终封装与规格校验。</p>` : `<p style="margin-top:15px">请返回对话，把上述意见或需要调整的事件编号告诉助手；修改 EDL 后需重新生成预览再次审核。</p>`}`;
+        return;
+      }
+      const staleNote = a.status === "stale" ? `<div class="warning-box"><b>上一版审核已失效</b>${esc(a.reason || "预览内容已更新。")} 请基于当前版本重新审核。</div>` : "";
+      $("#decisionArea").innerHTML = `<div class="kicker">Your Call</div><h2>审核这一版剪映粗剪</h2>
+        <p>“通过”写入当前版本回执并允许最终封装；“退回/改需求”会阻止封装——请在意见里写清要改的时长、倍速、保留或删除项，助手会在剪映中调整粗剪后同步新版到这里。</p>
+        ${staleNote}
+        <div class="form-row">
+          <label class="field"><span>审阅人 *</span><input id="reviewer" type="text" maxlength="80" placeholder="例如：导演 / 我" autocomplete="off"></label>
+          <label class="field"><span>审阅意见（可选）</span><textarea id="note" maxlength="1000" placeholder="例如：通过；或“E004 太快，降到 1.25×，E007 不应删除”"></textarea></label>
+        </div>
+        <div class="actions"><button class="btn approve" id="approveBtn">通过并允许封装</button><button class="btn reject" id="rejectBtn">退回 / 更改需求</button><span class="hint">如页面以 file:// 打开，请使用本地检阅链接或在对话中直接回复审核结论。</span></div>`;
+      const saved = localStorage.getItem("actioncut_reviewer") || "";
+      if (saved) $("#reviewer").value = saved;
+      async function decide(decision) {
+        const reviewer = $("#reviewer").value.trim();
+        if (!reviewer) { $("#reviewer").focus(); toast("请先填写审阅人"); return; }
+        if (decision === "approved" && !confirm("确认通过当前版本，并允许按此时间线封装最终成片吗？")) return;
+        if (decision === "rejected" && !confirm("确认退回当前版本吗？最终成片将不会封装。")) return;
+        $("#approveBtn").disabled = true; $("#rejectBtn").disabled = true;
+        try {
+          const response = await fetch("/api/decision", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision,reviewer,note:$("#note").value.trim()})});
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "提交失败");
+          localStorage.setItem("actioncut_reviewer", reviewer);
+          toast(decision === "approved" ? "审核通过已记录，正在刷新…" : "退回意见已记录，正在刷新…");
+          setTimeout(()=>location.reload(), 550);
+        } catch (err) {
+          $("#approveBtn").disabled = false; $("#rejectBtn").disabled = false;
+          toast(err.message || "无法提交审核结论");
+        }
+      }
+      $("#approveBtn").addEventListener("click", ()=>decide("approved"));
+      $("#rejectBtn").addEventListener("click", ()=>decide("rejected"));
+    }
+    renderDecision();
+  </script>
+</body>
+</html>

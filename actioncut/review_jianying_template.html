@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ActionCut · 剪映粗剪检视</title>
+  <style>
+    :root{--bg:#07101c;--panel:#101d2e;--line:rgba(148,163,184,.17);--text:#eef5fb;--muted:#96a9bd;--cyan:#38d9e6;--amber:#ffbc5c;--green:#5ee6a8;--rose:#fb7891;--violet:#a995ff}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;color:var(--text);font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;background:radial-gradient(900px 560px at 8% -10%,rgba(56,217,230,.11),transparent 65%),radial-gradient(760px 500px at 95% 5%,rgba(169,149,255,.1),transparent 62%),linear-gradient(180deg,#0a1625,#050b13);line-height:1.6}
+    button,input,select,textarea{font:inherit} .wrap{width:min(1120px,calc(100% - 40px));margin:0 auto;padding:24px 0 42px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.04em}.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#04111d;background:linear-gradient(135deg,var(--cyan),#5b8cff)}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:.08em}.stamp{color:var(--muted);font-size:11px;text-align:right;font-family:ui-monospace,Consolas,monospace;white-space:pre-line}
+    header.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:34px 0 20px}.eyebrow{color:var(--cyan);font-weight:700;letter-spacing:.17em;font-size:11px;text-transform:uppercase}h1{font-size:clamp(28px,4.4vw,46px);line-height:1.2;letter-spacing:-.035em;margin:6px 0 10px}.lead{color:var(--muted);font-size:14px;margin:0;max-width:740px}
+    .status{padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;border:1px solid var(--line);color:var(--amber);background:rgba(255,188,92,.1)}.status.approved{color:var(--green);background:rgba(94,230,168,.1)}.status.rejected{color:var(--rose);background:rgba(251,120,145,.1)}.status.stale{color:var(--violet);background:rgba(169,149,255,.1)}
+    .card{background:linear-gradient(160deg,rgba(20,37,58,.88),rgba(11,23,39,.92));border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.25)}
+    /* Revision progress: always visible, one of 未提交 / 修改中 / 已修改 vN */
+    .revision{margin-bottom:20px;padding:20px 24px;border-color:rgba(169,149,255,.3);background:linear-gradient(145deg,rgba(30,34,66,.92),rgba(11,24,40,.95))}.rev-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.rev-head h2{margin:2px 0 0;font-size:22px;letter-spacing:-.02em}.rev-current{font-size:12px;font-weight:800;color:var(--cyan);border:1px solid rgba(56,217,230,.25);padding:6px 12px;border-radius:999px;background:rgba(56,217,230,.08)}
+    .rev-steps{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);align-items:center;gap:8px;margin-top:16px}.rev-step{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);color:var(--muted)}.rev-step .dot{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:12px;font-weight:800}.rev-step b{display:block;font-size:14px}.rev-step small{display:block;font-size:11px}.rev-line{height:1px;background:var(--line)}
+    .rev-step.done{border-color:rgba(94,230,168,.22);color:var(--green)}.rev-step.active{border-color:var(--amber);color:var(--text);background:rgba(255,188,92,.09)}.rev-step.active .dot{background:var(--amber);border-color:var(--amber);color:#241500}.rev-step.active[data-step="modified"]{border-color:rgba(94,230,168,.5);background:rgba(94,230,168,.09)}.rev-step.active[data-step="modified"] .dot{background:var(--green);border-color:var(--green);color:#052217}.rev-step.active[data-step="unsubmitted"]{border-color:rgba(169,149,255,.48);background:rgba(169,149,255,.09)}.rev-step.active[data-step="unsubmitted"] .dot{background:var(--violet);border-color:var(--violet);color:#180c3a}
+    .rev-detail{margin-top:12px;padding-top:11px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.75}.rev-detail strong{color:var(--text)}.rev-detail .rev-id{font-family:ui-monospace,Consolas,monospace;color:var(--cyan)}.rev-detail .working{color:var(--amber);font-weight:700}.rev-detail .finished{color:var(--green);font-weight:700}.rev-detail .waiting{color:var(--violet);font-weight:700}
+    /* Complete revision feedback history, newest last so the timeline reads chronologically. */
+    .history-card{margin-bottom:20px;padding:22px 24px}.hist-head{display:flex;justify-content:space-between;align-items:center;gap:14px}.hist-head h2{margin:2px 0 0;font-size:22px;letter-spacing:-.02em}.history-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}.hist-empty{color:var(--muted);font-size:12px;padding:12px 0}.history-item{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);border-left:3px solid var(--line)}.history-item.completed{border-left-color:var(--green)}.history-item.partial{border-left-color:var(--amber)}.history-item.modifying{border-left-color:var(--amber);background:rgba(255,188,92,.05)}.hist-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 11px}.hist-no{font:700 12px ui-monospace,Consolas,monospace;color:var(--muted)}.hist-status{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}.hist-status.completed{color:var(--green);background:rgba(94,230,168,.1);border-color:rgba(94,230,168,.28)}.hist-status.partial{color:var(--amber);background:rgba(255,188,92,.1);border-color:rgba(255,188,92,.28)}.hist-status.modifying{color:var(--amber);background:rgba(255,188,92,.1);border-color:rgba(255,188,92,.28)}.hist-id{color:var(--muted);font:11px ui-monospace,Consolas,monospace}.hist-time{color:var(--muted);font-size:11px}.hist-note{margin:8px 0 5px;font-size:14px;line-height:1.8;color:var(--text)}.hist-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:11px}.hist-result{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,188,92,.08);color:var(--amber);font-size:12px;line-height:1.7}.hist-result.done{background:rgba(94,230,168,.07);color:var(--green)}
+    .main{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:22px;align-items:start}.video-card{padding:11px}.video-shell{aspect-ratio:9/16;border-radius:15px;overflow:hidden;background:#02060c}video{display:block;width:100%;height:100%;object-fit:contain;background:#02060c}.caption{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;padding:9px 5px 1px}.caption b{color:var(--text)}
+    .side{padding:26px;display:flex;flex-direction:column;gap:20px}.side h2{margin:3px 0 10px;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.02em}.kicker{color:var(--muted);letter-spacing:.12em;font-size:11px;font-weight:700;text-transform:uppercase}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.metric{padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}.metric b{display:block;font-size:clamp(19px,2.5vw,29px);line-height:1.25}.metric span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.metric.a b{color:var(--cyan)}.metric.b b{color:var(--amber)}.metric.c b{color:var(--green)}
+    .source{margin:0;color:var(--muted);font-size:12px;line-height:1.8}.source b{color:var(--text)}.actions-inline{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.link-btn{color:var(--cyan);font-size:12px;text-decoration:none;border-bottom:1px dashed rgba(56,217,230,.4)}.pill{font-size:11px;border-radius:999px;padding:4px 9px;background:rgba(56,217,230,.1);color:var(--cyan);border:1px solid rgba(56,217,230,.22)}
+    /* Verbose but still readable statistics and principles */
+    .diagnostics{margin-top:20px;padding:26px}.diagnostics h2{margin:3px 0 5px;font-size:clamp(21px,2.5vw,28px);letter-spacing:-.02em}.sub{color:var(--muted);font-size:12px;margin:0 0 15px}.diag-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:9px}.diag-stat{padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}.diag-stat b{display:block;font-size:clamp(18px,2vw,24px);line-height:1.3}.diag-stat small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.diag-stat.a b{color:var(--cyan)}.diag-stat.b b{color:var(--amber)}.diag-stat.c b{color:var(--green)}.diag-stat.d b{color:var(--violet)}
+    .principle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:17px}.principle{padding:15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}.principle strong{font-size:14px}.principle p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.75}.dotmark{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}.dotmark.important{background:var(--cyan);box-shadow:0 0 10px rgba(56,217,230,.55)}.dotmark.ordinary{background:var(--amber)}.dotmark.redundant{background:var(--rose)}
+    .rules-title{margin:20px 0 5px;font-size:13px;color:var(--text)}.rules{margin:0;padding-left:21px;color:var(--muted);font-size:12px;line-height:1.9;columns:2;column-gap:32px}.rules li{break-inside:avoid;margin-bottom:3px}
+    /* Duration control / automatic re-cut request entry */
+    .duration-control{margin-top:20px;padding:26px;border-color:rgba(169,149,255,.28);background:linear-gradient(145deg,rgba(26,33,66,.92),rgba(12,22,41,.95))}.duration-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.duration-top h2{margin:2px 0 2px;font-size:clamp(22px,2.7vw,30px);letter-spacing:-.02em}.duration-number{font:800 clamp(34px,5vw,54px)/1.25 ui-monospace,Consolas,monospace;color:#f5f8ff}.duration-number small{font:400 12px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;color:var(--muted);margin-left:12px}.duration-status{color:var(--muted);font-size:12px;margin-top:5px}.duration-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:13px;margin-top:17px}.field span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field input,.field select,.field textarea{width:100%;background:rgba(4,13,24,.58);border:1px solid var(--line);border-radius:11px;color:var(--text);padding:10px 12px;outline:none}.field select{min-width:200px}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}textarea{resize:vertical;min-height:74px}.time-parts{display:flex;align-items:center;gap:6px}.time-parts input{width:68px;text-align:center;padding:10px 6px}.time-parts span{color:var(--muted);font-size:12px}.dur-options{display:flex;flex-wrap:wrap;gap:9px 22px;margin-top:14px;color:var(--muted);font-size:12px}.dur-check{display:flex;align-items:center;gap:8px}.dur-check input[type=checkbox]{accent-color:var(--violet)}.dur-max{width:62px!important;display:inline-block!important;padding:3px 5px!important;text-align:center;margin:0 2px}.duration-message{margin-top:13px;font-size:12px;color:var(--cyan);min-height:20px;line-height:1.7;white-space:pre-line}.duration-message.error{color:var(--rose)}.duration-message.ok{color:var(--green)}.btn.duration{color:#170f34;background:linear-gradient(135deg,#c1b4ff,var(--violet));border-color:transparent}.btn.duration:disabled{opacity:.5}
+    details{margin-top:20px;padding:0;overflow:hidden}details>summary{cursor:pointer;list-style:none;padding:17px 22px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:12px}details>summary::-webkit-details-marker{display:none}details>summary small{color:var(--muted);font-weight:400;font-size:11px}.body{padding:0 22px 22px;border-top:1px solid var(--line)}
+    .evidence{margin-top:18px}.evidence img{display:block;width:100%;max-width:1200px;height:auto;border-radius:13px;border:1px solid var(--line)}
+    .review{margin-top:20px;padding:25px;border-color:rgba(56,217,230,.23);background:linear-gradient(145deg,rgba(18,44,61,.9),rgba(10,24,40,.94))}.review h2{margin:3px 0 6px;font-size:clamp(21px,2.8vw,30px)}.review p{color:var(--muted);font-size:13px;margin:0 0 15px}.formrow{display:grid;grid-template-columns:200px 1fr;gap:13px}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}.btn{cursor:pointer;border:1px solid var(--line);border-radius:11px;padding:10px 17px;font-weight:800;color:var(--text);background:rgba(255,255,255,.045)}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.approve{background:linear-gradient(135deg,#76efb6,var(--green));color:#042015;border-color:transparent}.btn.reject{color:var(--amber);border-color:rgba(255,188,92,.35);background:rgba(255,188,92,.08)}.hint{color:var(--muted);font-size:11px;margin-left:auto}.receipt{display:flex;gap:13px;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.03)}.receipt.approved{border-color:rgba(94,230,168,.3);background:rgba(94,230,168,.08)}.receipt.rejected{border-color:rgba(251,120,145,.3);background:rgba(251,120,145,.08)}.receipt p{color:var(--text);margin:0 0 4px}.receipt small{color:var(--muted)}.working-note{padding:14px 16px;border:1px solid rgba(255,188,92,.3);border-radius:14px;background:rgba(255,188,92,.07);color:var(--amber);font-size:13px;font-weight:700}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#e4f8fc;color:#05131f;padding:10px 16px;border-radius:11px;font-weight:700;font-size:12px;opacity:0;transition:.2s;pointer-events:none;z-index:20}.toast.show{opacity:1}
+    footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#73869a;font-size:11px;padding-top:24px}
+    @media(max-width:800px){.main{grid-template-columns:1fr}.video-card{max-width:360px;width:100%;margin:0 auto}.formrow{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.metrics{gap:7px}.principle-grid{grid-template-columns:1fr}.rules{columns:1}.rev-steps{grid-template-columns:1fr}.rev-line{display:none}.duration-number small{display:block;margin-left:0}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><div class="brand"><div class="mark">A</div><div>ACTIONCUT<small>剪映粗剪 · 检视与审核</small></div></div><div class="stamp" id="stamp"></div></div>
+    <header class="hero"><div><div class="eyebrow">Jianying Rough Cut · Review</div><h1 id="title"></h1><p class="lead">这一版粗剪由剪映完成。页面同时保留统计/原则、时长控制与自动重剪入口；提交修改后会明确展示“未提交 → 修改中 → 已修改 vN”，直到新版本重新发布供你检视。</p></div><div class="status" id="statusPill"></div></header>
+    <main>
+      <section class="card revision" id="revisionCard" aria-live="polite">
+        <div class="rev-head"><div><div class="kicker">Revision Progress</div><h2>修改进度</h2></div><span class="rev-current" id="revCurrent">当前版本 v1</span></div>
+        <div class="rev-steps">
+          <div class="rev-step" data-step="unsubmitted"><span class="dot">1</span><div><b>未提交</b><small>尚未提交新的修改需求</small></div></div>
+          <div class="rev-line"></div>
+          <div class="rev-step" data-step="modifying"><span class="dot">2</span><div><b>修改中</b><small>需求已受理，新版本尚未发布</small></div></div>
+          <div class="rev-line"></div>
+          <div class="rev-step" data-step="modified"><span class="dot">3</span><div><b>已修改 <span id="revVersionBadge">v2</span></b><small>新版本已发布，可以重新检视</small></div></div>
+        </div>
+        <div class="rev-detail" id="revDetail"></div>
+      </section>
+      <section class="card history-card" id="historyCard" aria-label="修改意见历史">
+        <div class="hist-head"><div><div class="kicker">Revision History</div><h2>以往修改意见回顾</h2></div><span class="pill" id="historyCount"></span></div>
+        <div class="history-list" id="revisionHistory"></div>
+      </section>
+      <div class="main">
+        <div class="card video-card"><div class="video-shell"><video id="video" controls playsinline preload="metadata" poster="poster.jpg"></video></div><div class="caption"><span><b>剪映粗剪检视版</b> · 有声</span><span id="previewSpec"></span></div></div>
+        <div class="card side">
+          <div><div class="kicker">This Cut</div><h2 id="headline"></h2><div class="metrics" id="metrics"></div></div>
+          <div><div class="kicker">Made in Jianying</div><p class="source" id="source"></p><div class="actions-inline" id="links"></div></div>
+          <p class="lead" id="note"></p>
+        </div>
+      </div>
+      <section class="card diagnostics" id="diagnostics">
+        <div class="kicker">Version Snapshot</div><h2>这一版的统计与剪辑原则</h2><p class="sub">把数字与取舍都摆在明面上：既看最终缩短了多少，也看每条动作规则如何生效。</p>
+        <div class="diag-stats" id="diagStats"></div>
+        <div class="principle-grid">
+          <div class="principle"><strong><i class="dotmark important"></i>重要动作 · 保完整</strong><p>箭头、核心标题与已确认的关键过程优先保留完整；箭头不跳切，重要文字按确认结果处理，不用关键动作硬填时长。</p></div>
+          <div class="principle"><strong><i class="dotmark ordinary"></i>普通动作 · 规则变速</strong><p>默认动作1.2×、撕纸2×、小字正文10×、大字/日期2×、阴影与划线1.5×；片头与第二页起始组按更具体规则保留。</p></div>
+          <div class="principle"><strong><i class="dotmark redundant"></i>冗余过程 · 删减但留疑点</strong><p>给大字加胶、贴纸后固定等重复过程删除；换页保留2–3秒、不少于2秒；本轮只是粗剪，疑问处留节点等待检视后再细修。</p></div>
+        </div>
+        <h3 class="rules-title">本版实际采用的全部剪辑要求（逐条）</h3><ol class="rules" id="rules"></ol>
+      </section>
+      <section class="card duration-control" id="durationControl">
+        <div class="duration-top"><div><div class="kicker">Duration Control · Auto Re-cut Entry</div><h2>控制成片时长</h2><div class="duration-number" id="currentDurationNumber"></div><div class="duration-status" id="durationStatus"></div></div><div style="max-width:460px;color:var(--muted);font-size:12px;line-height:1.8">这里保留时长控制与自动重剪入口。点击提交后先进入 <b style="color:var(--amber)">修改中</b>，由剪映剪辑工作流处理；生成新导出并发布后，状态变为 <b style="color:var(--green)">已修改 vN</b>，旧审核自动失效，需要重新检视。</div></div>
+        <div class="duration-form">
+          <label class="field"><span>目标设置</span><select id="durationMode"><option value="unlimited">不设限制 · 按动作规则</option><option value="at_most">时长上限（不超过）</option><option value="exact">精确目标时长</option></select></label>
+          <label class="field"><span>目标时长</span><div class="time-parts"><input id="durH" type="number" min="0" max="23" step="1" value="0"><span>时</span><input id="durM" type="number" min="0" max="59" step="1" value="3"><span>分</span><input id="durS" type="number" min="0" max="59" step="1" value="50"><span>秒</span></div></label>
+          <button class="btn duration" id="applyDurationBtn">提交时长修改 · 进入修改中</button>
+        </div>
+        <div class="dur-options">
+          <label class="dur-check"><input type="checkbox" id="allowSpeedup"><span>允许提高普通动作倍速，最高 <input type="number" id="durMaxSpeed" class="dur-max" min="1.05" max="20" step="0.05" value="10"> ×（会改变原定倍速，仅勾选后生效）</span></label>
+          <label class="dur-check"><input type="checkbox" id="allowDrop"><span>允许舍弃低重要性普通动作（不会删重要动作）</span></label>
+        </div>
+        <div class="duration-message" id="durationMessage">就绪。</div>
+      </section>
+      <details class="card"><summary><span>快速浏览：抽帧检视图</span><small>每约6秒一格，仅用于快速定位</small></summary><div class="body evidence"><img loading="lazy" src="contact_sheet.jpg" alt="剪映粗剪抽帧检视图"></div></details>
+      <section class="card review" id="review"><div id="reviewArea"></div></section>
+      <footer><span>ActionCut · 本机检阅，不上传素材</span><span>最终封装目标：1080×1920 · 9:16 · 30fps · 视频码流目标 6000 kb/s</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const D=__PAYLOAD__; const $=s=>document.querySelector(s); const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fmt=t=>{const ms=Math.max(0,Math.round(t*1000)),m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(ms%1000).padStart(3,"0")};
+    const statusLabels={pending:"待你审核",approved:"已审核通过",rejected:"已退回 / 改需求",stale:"版本已更新 · 待复审"};
+    const revLabels={unsubmitted:"未提交",modifying:"修改中",modified:"已修改"};
+    document.title="ActionCut · "+D.title+" · 剪映检视";
+    $("#title").textContent=D.title;
+    function renderStamp(){$("#stamp").textContent="检视版本 "+new Date(D.manifest.published_at).toLocaleString("zh-CN",{hour12:false})+" · "+D.revision.current_label+"\n剪映导出指纹 "+D.manifest.preview_sha256.slice(0,12)}
+    renderStamp();
+    $("#video").src="preview.mp4"; $("#previewSpec").textContent=D.preview.width+"×"+D.preview.height+" · "+D.preview.fps+"fps · "+fmt(D.preview.duration);
+    const st=D.approval.effective?D.approval.status:"pending"; $("#statusPill").className="status "+st; $("#statusPill").textContent=statusLabels[st]||"待你审核";
+    $("#headline").textContent="剪映粗剪完成，等你检视。";
+    $("#metrics").innerHTML=[{c:"a",b:fmt(D.preview.duration),s:"实际成片时长"},{c:"b",b:D.jianying.clip_count+" 段",s:"剪映落轨片段数"},{c:"c",b:"≤"+Math.round(D.jianying.target_seconds)+"s",s:"目标时长上限"}].map(x=>`<div class="metric ${x.c}"><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div>`).join("");
+    $("#source").innerHTML=`<b>剪映 Multitrack 工程</b>：${esc(D.jianying.project_name)}<br>时间线：${esc(D.jianying.timeline_name)} · 工程 ID ${esc(D.jianying.project_id)}`+(D.jianying.unverified_note?`<br>${esc(D.jianying.unverified_note)}`:"");
+    $("#links").innerHTML=`<a class="link-btn" href="preview.mp4" target="_blank" rel="noopener">打开剪映导出文件</a><span class="pill">检视代理 720P，不是最终封装</span>`;
+    $("#note").textContent="检视版由剪映原生导出（H.264/AAC）。你确认后，助手才会按最终规格封装 1080×1920 / 30fps / 6000kb 目标；任何新修改都会生成新版本指纹，旧审核自动失效。";
+    $("#rules").innerHTML=(D.applied_summary||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
+
+    // Verbose statistics + principles retained in the current Jianying review path.
+    const S=D.stats||{}; const srcDur=Number(S.source_duration||0); const outDur=Number(S.output_duration||D.preview.duration);
+    const diag=[
+      {c:"a",b:esc(S.source_clip_count?S.source_clip_count+" 条素材":"6 条素材"),s:"原始素材 · 合计 "+(srcDur?fmt(srcDur)+"（约110分）":"约110分")},
+      {c:"a",b:fmt(outDur),s:"剪映粗剪实际成片时长"},
+      {c:"b",b:esc(S.clip_count||D.jianying.clip_count)+" 段",s:"剪映落轨片段数"},
+      {c:"c",b:"≤"+Math.round(Number(S.target_seconds||D.jianying.target_seconds))+"s",s:"当前时长上限"},
+      {c:"b",b:srcDur?(outDur/srcDur*100).toFixed(2)+"%":"—",s:"输出 / 原始总时长（压缩幅度）"},
+      {c:"c",b:srcDur?(srcDur/outDur).toFixed(1)+"×":"—",s:"等效压缩倍数（含删减与变速）"},
+      {c:"d",b:(S.rule_count||D.applied_summary.length)+" 条",s:"已写入本版的动作原则"},
+      {c:"d",b:D.revision.current_label,s:"当前发布版本 · 审核指纹绑定"}
+    ];
+    $("#diagStats").innerHTML=diag.map(x=>`<div class="diag-stat ${x.c}"><b>${x.b}</b><small>${x.s}</small></div>`).join("");
+
+    // -------- Revision progress: 未提交 / 修改中 / 已修改 vN --------
+    let REV=Object.assign({},D.revision);
+    function revTime(v){return v?new Date(v).toLocaleString("zh-CN",{hour12:false}):""}
+    function elapsedSince(v){if(!v)return "";const s=Math.max(0,Math.floor((Date.now()-new Date(v).getTime())/1000));return s<60?s+"秒":Math.floor(s/60)+"分"+(s%60)+"秒"}
+    function paintRevision(){
+      const st=REV.status||"unsubmitted"; const cur=REV.current_version||1; const next=(REV.active_request&&REV.active_request.to_version)||(cur+1);
+      document.querySelectorAll(".rev-step").forEach(el=>{const k=el.dataset.step;el.classList.remove("active","done");if(st==="unsubmitted"){el.classList.toggle("active",k==="unsubmitted")}else if(st==="modifying"){if(k==="modifying")el.classList.add("active");if(k==="unsubmitted")el.classList.add("done")}else if(st==="modified"){el.classList.add("done");if(k==="modified")el.classList.add("active")}});
+      const durationBtn=$("#applyDurationBtn");if(durationBtn)durationBtn.disabled=(st==="modifying");
+      $("#revCurrent").textContent="当前版本 "+REV.current_label; $("#revVersionBadge").textContent=st==="modified"?"v"+cur:(st==="modifying"?"v"+(REV.active_request&&REV.active_request.to_version||next):"vN");
+      if(st==="modifying"){const r=REV.active_request||{};$("#revDetail").innerHTML=`<span class="working">● 修改中</span> · 需求 <span class="rev-id">${esc(r.request_id||"")}</span> 已提交于 ${esc(revTime(r.submitted_at))}（已用时 ${esc(elapsedSince(r.submitted_at))}）→ 目标版本 <strong>v${esc(r.to_version||next)}</strong>。当前阶段：${esc(r.progress_message||"修改中，等待剪映工作流生成新版本")}`;return}
+      if(st==="modified"){const r=REV.last_request||REV.last_published||{};const partial=(r.status==="partial"||REV.result_status==="partial");if(partial){$("#revDetail").innerHTML=`<span class="working">◐ 已修改 ${esc(REV.current_label)}（部分完成）</span> · 候选版已发布${r.completed_at?"于 "+esc(revTime(r.completed_at)):""}${r.request_id?" · 对应需求 "+esc(r.request_id):""}。<br>${esc(r.result_note||"该项修改尚未全部完成，请查看下方说明。")}`;return}$("#revDetail").innerHTML=`<span class="finished">✓ 已修改 ${esc(REV.current_label)}</span> · 新版本已发布${r.completed_at?"于 "+esc(revTime(r.completed_at)):""}${r.request_id?" · 对应需求 "+esc(r.request_id):""}。请重新检视下面当前版本；${esc(REV.current_label)} 的审核仍听从你的表单/对话明确批准。`;return}
+      $("#revDetail").innerHTML=`<span class="waiting">○ 未提交</span> · 当前正在检视 <strong>${esc(REV.current_label)}</strong>，尚未提交新的修改需求。提交后这里会先显示「修改中」，新版本发布后显示「已修改 vN」。`;
+    }
+    function renderHistory(rows){
+      rows=rows||[]; $("#historyCount").textContent=`共 ${rows.length} 条修改意见`;
+      if(!rows.length){$("#revisionHistory").innerHTML=`<div class="hist-empty">尚未提交过修改意见。提交后会永久保留在这里，供后续回顾。</div>`;return}
+      $("#revisionHistory").innerHTML=rows.map((r,i)=>{
+        const s=r.status||"modifying"; let label="修改中 · 目标 v"+(r.to_version||""); let cls="modifying";
+        if(s==="completed"){label="已修改 · "+(r.result_label||("v"+(r.result_version||r.to_version||"")));cls="completed"}
+        else if(s==="partial"){label="部分修改 · "+(r.result_label||("v"+(r.result_version||r.to_version||"")));cls="partial"}
+        const version=`v${esc(r.origin_version??r.from_version??"?")} → ${s==="completed"||s==="partial"?esc(r.result_label||("v"+(r.result_version||r.to_version))):"v"+esc(r.to_version??"?")}`;
+        const timing=s==="completed"||s==="partial"?`完成 ${esc(revTime(r.completed_at))}`:`提交已用时 ${esc(elapsedSince(r.submitted_at))}`;
+        const result=r.result_note?`<div class="hist-result ${s==="completed"?"done":""}">${esc(r.result_note)}</div>`:"";
+        return `<article class="history-item ${cls}"><div class="hist-top"><span class="hist-no">#${String(i+1).padStart(2,"0")}</span><span class="hist-status ${cls}">${esc(label)}</span><span class="hist-id">${esc(r.request_id||"")}</span><span class="hist-time">${version}</span>${r.auto_recut?'<span class="hist-time">时长自动重剪需求</span>':""}</div><div class="hist-note">“${esc(r.note||"（未填写文字意见）")}”</div><div class="hist-meta"><span>提出人：${esc(r.reviewer||"—")}</span><span>提交：${esc(revTime(r.submitted_at))}</span><span>${timing}</span></div>${result}</article>`;
+      }).join("");
+    }
+    async function loadHistory(){try{const r=await fetch("/api/revisions/history",{cache:"no-store"});if(!r.ok)return;const o=await r.json();D.revision_history=o.requests||[];renderHistory(D.revision_history)}catch(e){}}
+    renderHistory(D.revision_history||[]);
+    paintRevision(); setInterval(paintRevision,1000);
+    async function pollRevision(){try{const r=await fetch("/api/revision/status",{cache:"no-store"});if(!r.ok)return;const s=await r.json();const before=REV.status;REV=s;paintRevision();if(before!==s.status){loadHistory();if(s.status==="modifying"||s.status==="unsubmitted")renderReview()}if((s.current_version&&s.current_version!==D.revision.current_version)||(before!=="modified"&&s.status==="modified")){toast("已修改 "+s.current_label+"，新检视版本已发布，正在刷新…");setTimeout(()=>location.reload(),800)}}catch(e){}}
+    setInterval(pollRevision,2000);
+
+    // -------- Duration control / automatic re-cut request entry --------
+    function durationParts(seconds){const total=Math.max(0,Math.round(Number(seconds)||0));return {h:Math.floor(total/3600),m:Math.floor(total%3600/60),s:total%60}}
+    function showDurationMessage(text,cls=""){const n=$("#durationMessage");n.textContent=text;n.className="duration-message "+cls}
+    function initDurationControl(){
+      const target=Number(D.stats&&D.stats.target_seconds||D.jianying.target_seconds||0); const current=Number(D.preview.duration||0);
+      $("#currentDurationNumber").innerHTML=`${esc(fmt(current))}<small>当前成片预览时长</small>`;
+      const last=(REV.last_request&&REV.last_request.duration_request)||{mode:"at_most",target_seconds:target,allow_speedup:true,max_speed:10,allow_drop_ordinary:true};
+      $("#durationMode").value=last.mode||"at_most"; const p=durationParts(last.target_seconds==null?Math.round(target):last.target_seconds); $("#durH").value=p.h;$("#durM").value=p.m;$("#durS").value=p.s;
+      $("#allowSpeedup").checked=!!last.allow_speedup; $("#durMaxSpeed").value=last.max_speed||10; $("#allowDrop").checked=!!last.allow_drop_ordinary;
+      $("#durationStatus").textContent=`当前上限 ${fmt(target)} · ${D.revision.current_label} · 提交后进入修改中`;
+      showDurationMessage("设置目标时长与授权选项后，点击“提交时长修改 · 进入修改中”。这里只登记修改并跟踪进度，不会在后台悄悄替换当前预览。");
+      $("#applyDurationBtn").addEventListener("click",async()=>{
+        if(REV.status==="modifying"){showDurationMessage("当前已有修改正在处理中，请等待“已修改 vN”后再提交下一项。","error");return}
+        const mode=$("#durationMode").value; let targetSeconds=null;
+        if(mode!=="unlimited"){const h=Number($("#durH").value||0),m=Number($("#durM").value||0),s=Number($("#durS").value||0);targetSeconds=h*3600+m*60+s;if(!(targetSeconds>0)){showDurationMessage("请输入大于 0 的目标时长。","error");return}}
+        const allowSpeedup=$("#allowSpeedup").checked, maxSpeed=Number($("#durMaxSpeed").value||10), allowDrop=$("#allowDrop").checked;
+        if(!(maxSpeed>1.01&&maxSpeed<=20)){showDurationMessage("最高倍速需在 1.01× 到 20× 之间。","error");return}
+        const toVersion=(REV.current_version||1)+1;
+        const msg=`将提交自动重剪需求（目标 v${toVersion}）：${mode==="unlimited"?"不设时长限制":(mode==="exact"?"精确":"不超过")+" "+fmt(targetSeconds)}。提交后状态变为“修改中”，由剪映剪辑工作流处理。继续吗？`;
+        if(!confirm(msg))return;
+        const reviewer=(($("#reviewer")&&$("#reviewer").value.trim())||localStorage.getItem("actioncut_reviewer")||"时长控制");
+        const note=($("#noteInput")&&$("#noteInput").value.trim())||"";
+        $("#applyDurationBtn").disabled=true; showDurationMessage("正在提交修改需求…");
+        try{const r=await fetch("/api/revision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({auto_recut:true,mode,target_seconds:targetSeconds,allow_speedup:allowSpeedup,max_speed:maxSpeed,allow_drop_ordinary:allowDrop,reviewer,note})});const o=await r.json();if(!r.ok||!o.ok)throw new Error(o.error||"提交失败");REV=o.revision;paintRevision();renderReview();loadHistory();showDurationMessage("修改中：已提交需求 "+REV.active_request.request_id+"，等待剪映工作流处理；新版本发布后这里会显示已修改 v"+REV.active_request.to_version+"。","ok");toast("修改中：自动重剪需求已提交")}catch(e){showDurationMessage(e.message||"提交失败","error");$("#applyDurationBtn").disabled=false}
+      });
+    }
+
+    function toast(m){const n=$("#toast");n.textContent=m;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2600)}
+    function renderReview(){
+      const a=D.approval; if(a.effective){const ok=a.status==="approved",r=a.record||{};$("#reviewArea").innerHTML=`<div class="kicker">Review Decision</div><h2>${ok?"审核通过，版本已锁定。":"已退回调整。"}</h2><div class="receipt ${esc(a.status)}"><div style="font-size:24px">${ok?"✓":"↩"}</div><div><p>${esc(r.note||(ok?"未填写附加意见。":"未填写退回原因。"))}</p><small>审阅人：${esc(r.reviewer)} · ${new Date(r.decided_at).toLocaleString("zh-CN",{hour12:false})} · 版本 ${String(r.preview_sha256||"").slice(0,12)}</small></div></div><p style="margin-top:14px">${ok?"请返回对话告知已通过，让助手执行最终1080p封装与实测校验。":"请返回对话，把修改要求告诉助手；助手会在剪映中调整并同步新版到这里。"}</p>`;return}
+      const stale=a.status==="stale"?`<div style="color:var(--violet);font-size:12px;margin-bottom:10px">上一版审核已失效：${esc(a.reason||"版本已更新，请重新审核当前版本。")}</div>`:"";
+      if(REV.status==="modifying"){$("#reviewArea").innerHTML=`<div class="kicker">Your Review</div><h2>修改中，等待新版本</h2><div class="working-note">${esc(REV.active_request.progress_message||"修改中")} · 目标 v${esc(REV.active_request.to_version)}。新版本发布前不会把旧版本当成已修改，也不能提前批准；完成后此区域会恢复审核并显示“已修改 vN”。</div>`;return}
+      const partial=(REV.status==="modified"&&(REV.result_status==="partial"||(REV.last_request&&REV.last_request.status==="partial")));
+      const modified=REV.status==="modified"?(partial?`<div class="working-note" style="margin-bottom:10px">◐ 已修改 ${esc(REV.current_label)}；但这项需求仅部分完成，不能视为全部落实。${esc((REV.last_request||{}).result_note||"请查看修改进度与历史中的结果说明。")} 你可以补充具体时间点继续修改，或明确接受当前候选版。</div>`:`<div style="color:var(--green);font-size:12px;margin-bottom:10px">✓ 已修改 ${esc(REV.current_label)}：这是刚发布的新版本，请重新检视并决定是否通过。</div>`):"";
+      $("#reviewArea").innerHTML=`<div class="kicker">Your Review</div><h2>这一版剪映粗剪可以吗？</h2><p>通过后允许最终封装当前版本；提交修改需求后进度会实时显示在页面顶部，新版本发布前状态为“修改中”，完成后为“已修改 vN”。</p>${stale}${modified}<div class="formrow"><label class="field"><span>审阅人 / 修改提出人 *</span><input id="reviewer" maxlength="80" type="text" placeholder="你的称呼" autocomplete="off"></label><label class="field"><span>修改需求（提交修改时必填；通过时可选）</span><textarea id="noteInput" maxlength="1000" placeholder="例如：整体节奏可以，但第二页小字再多留一点。提交后进入修改中。"></textarea></label></div><div class="actions"><button class="btn approve" id="approveBtn">通过当前版本</button><button class="btn reject" id="rejectBtn">提交修改需求</button><span class="hint">提交修改后：未提交 → 修改中 → 已修改 vN。</span></div>`;
+      const saved=localStorage.getItem("actioncut_reviewer")||"";if(saved)$("#reviewer").value=saved;
+      async function decide(kind){const reviewer=$("#reviewer").value.trim();if(!reviewer){$("#reviewer").focus();toast("请先填写审阅人/修改提出人");return}const note=$("#noteInput").value.trim();if(kind==="approved"){if(!confirm("确认通过当前剪映粗剪版本，并允许最终封装？"))return;$("#approveBtn").disabled=true;$("#rejectBtn").disabled=true;try{const r=await fetch("/api/decision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({decision:"approved",reviewer,note})});const o=await r.json();if(!r.ok||!o.ok)throw new Error(o.error||"提交失败");localStorage.setItem("actioncut_reviewer",reviewer);toast("已记录，正在刷新…");setTimeout(()=>location.reload(),500)}catch(e){$("#approveBtn").disabled=false;$("#rejectBtn").disabled=false;toast(e.message||"提交失败")}return}
+        if(!note){$("#noteInput").focus();toast("请填写修改需求后再提交");return}if(!confirm("提交修改需求？状态会立即变为“修改中”，新版本发布后显示“已修改 vN”。"))return;$("#approveBtn").disabled=true;$("#rejectBtn").disabled=true;try{const r=await fetch("/api/revision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({auto_recut:false,reviewer,note})});const o=await r.json();if(!r.ok||!o.ok)throw new Error(o.error||"提交失败");localStorage.setItem("actioncut_reviewer",reviewer);REV=o.revision;paintRevision();renderReview();loadHistory();toast("修改中：需求已提交，等待剪映工作流处理")}catch(e){$("#approveBtn").disabled=false;$("#rejectBtn").disabled=false;toast(e.message||"提交失败")}}
+      $("#approveBtn").addEventListener("click",()=>decide("approved"));$("#rejectBtn").addEventListener("click",()=>decide("modify"));
+    }
+    initDurationControl(); renderReview();
+  </script>
+</body>
+</html>

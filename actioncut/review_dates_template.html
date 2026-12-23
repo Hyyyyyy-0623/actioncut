@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ActionCut · 分日期手帐粗剪检视</title>
+  <style>
+    :root{--bg:#07101c;--line:rgba(148,163,184,.18);--text:#eef5fb;--muted:#96a9bd;--cyan:#38d9e6;--green:#5ee6a8;--amber:#ffbc5c;--rose:#fb7891;--violet:#a995ff}
+    *{box-sizing:border-box}body{margin:0;color:var(--text);font-family:"Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;background:radial-gradient(1000px 620px at 6% -8%,rgba(56,217,230,.12),transparent 65%),radial-gradient(900px 620px at 96% 2%,rgba(169,149,255,.11),transparent 65%),linear-gradient(180deg,#0a1625,#050b13);line-height:1.6}a{color:inherit}button{font:inherit}
+    .wrap{width:min(1260px,calc(100% - 40px));margin:0 auto;padding:24px 0 40px}.top{display:flex;justify-content:space-between;align-items:center;gap:15px}.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.04em}.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#04111d;background:linear-gradient(135deg,var(--cyan),#5b8cff)}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px;letter-spacing:.08em}.stamp{color:var(--muted);font-size:11px;text-align:right;font-family:ui-monospace,Consolas,monospace}
+    header{padding:34px 0 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}.eyebrow{color:var(--cyan);font-weight:700;letter-spacing:.17em;font-size:11px;text-transform:uppercase}h1{font-size:clamp(30px,4.7vw,50px);line-height:1.2;letter-spacing:-.035em;margin:6px 0 9px}.lead{margin:0;color:var(--muted);font-size:14px;max-width:780px}.pill{border:1px solid rgba(56,217,230,.28);background:rgba(56,217,230,.09);color:var(--cyan);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+    .summary{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}.summary span{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:5px 11px;color:var(--muted);font-size:12px}.summary b{color:var(--text)}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.tab{cursor:pointer;color:var(--muted);border:1px solid var(--line);background:rgba(15,29,46,.8);padding:8px 13px;border-radius:12px;display:flex;align-items:baseline;gap:8px}.tab b{font-size:13px}.tab small{font-size:10px;color:var(--muted)}.tab:hover{border-color:rgba(56,217,230,.4);color:var(--text)}.tab.active{color:#04121a;background:var(--cyan);border-color:var(--cyan)}.tab.active small{color:#15505c}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:start}.grid.single{display:flex;justify-content:center}.grid.single .date-card{width:min(440px,100%)}.date-card{--accent:var(--cyan);border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:18px;padding:13px;background:linear-gradient(165deg,rgba(21,39,60,.93),rgba(10,22,38,.95));box-shadow:0 18px 50px rgba(0,0,0,.24);min-width:0}.date-card.hidden{display:none}.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.date-chip{display:flex;align-items:baseline;gap:8px}.date-chip small{font-size:10px;color:var(--muted);letter-spacing:.12em}.date-chip b{font:800 25px/1.2 ui-monospace,Consolas,monospace;color:var(--accent)}.status{font-size:11px;border-radius:999px;padding:3px 8px;border:1px solid rgba(255,188,92,.28);background:rgba(255,188,92,.1);color:var(--amber);white-space:nowrap}.date-card h2{font-size:17px;line-height:1.45;margin:7px 0 10px;min-height:49px}
+    .video-shell{aspect-ratio:9/16;border-radius:13px;overflow:hidden;background:#02060c;border:1px solid rgba(148,163,184,.12)}video{display:block;width:100%;height:100%;object-fit:contain;background:#02060c}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}.metric{padding:8px 7px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}.metric b{display:block;font-size:15px;line-height:1.35;white-space:nowrap}.metric span{display:block;color:var(--muted);font-size:10px}.metric.dur b{color:var(--accent)}
+    .source{color:var(--muted);font-size:11px;margin:10px 0 4px;line-height:1.75;overflow-wrap:anywhere}.source b{color:var(--text);font-weight:600}.detail-summary{color:var(--muted);font-size:11px;margin:5px 0 8px;line-height:1.7}
+    .actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 5px}.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:8px 11px;font-weight:800;font-size:11px}.btn.primary{color:#04121a;background:var(--accent)}.btn.ghost{color:var(--muted);border:1px solid var(--line)}
+    details.take{border-top:1px solid var(--line);padding-top:9px;margin-top:5px}details.take summary{cursor:pointer;color:var(--muted);font-size:11px;font-weight:700}details.take ul{margin:8px 0 0;padding-left:17px;color:var(--muted);font-size:11px;line-height:1.75;max-height:250px;overflow:auto}details.take li{margin-bottom:3px}
+    .card{background:linear-gradient(160deg,rgba(20,37,58,.88),rgba(11,23,39,.92));border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.25)}.archive{margin-top:24px;padding:24px}.archive h2{margin:2px 0 5px;font-size:23px;letter-spacing:-.02em}.archive .sub{color:var(--muted);font-size:12px;margin:0 0 13px}.archive .kicker{color:var(--muted);letter-spacing:.12em;font-size:11px;font-weight:700;text-transform:uppercase}.hist-list{display:flex;flex-direction:column;gap:9px}.history-item{padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025);border-left:3px solid var(--line)}.history-item.completed{border-left-color:var(--green)}.history-item.partial{border-left-color:var(--amber)}.history-item.modifying{border-left-color:var(--amber);background:rgba(255,188,92,.05)}.hist-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.hist-no{font:700 11px ui-monospace,Consolas,monospace;color:var(--muted)}.hist-status{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}.hist-status.completed{color:var(--green);background:rgba(94,230,168,.1)}.hist-status.partial{color:var(--amber);background:rgba(255,188,92,.1)}.hist-status.modifying{color:var(--amber);background:rgba(255,188,92,.1)}.hist-id{color:var(--muted);font:10px ui-monospace,Consolas,monospace}.history-item .note{margin:6px 0 4px;font-size:13px;line-height:1.75}.history-item .meta{color:var(--muted);font-size:10px;display:flex;flex-wrap:wrap;gap:3px 12px}.result-note{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.7;background:rgba(255,188,92,.06);border-radius:9px;padding:6px 8px}.hist-toggle{margin-top:9px;background:none;border:0;color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
+    footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;color:#73869a;font-size:11px;padding-top:22px}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#e4f8fc;color:#05131f;padding:8px 14px;border-radius:10px;font-weight:700;font-size:12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+    @media(max-width:1080px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:660px){.grid{grid-template-columns:1fr}.grid .date-card{max-width:420px;width:100%;margin:0 auto}header{align-items:flex-start;flex-direction:column}.metrics{gap:5px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><div class="brand"><div class="mark">A</div><div>ACTIONCUT<small>分日期检视 · 剪映粗剪</small></div></div><div class="stamp" id="stamp"></div></div>
+    <header><div><div class="eyebrow">One Day · One Film · Under 3 Minutes</div><h1>分日期手帐粗剪检视</h1><p class="lead">按素材日期拆成独立的剪映工程，每天一条竖屏成片，每条硬上限180秒。可在下面切换日期单看，或同时展开四天视频逐条检视；每条都有独立的检视页、修改进度与审核表单。</p></div><span class="pill">4天 · 4版 · 均待审核</span></header>
+    <div class="summary" id="summary"></div>
+    <nav class="tabs" id="dateTabs" aria-label="按日期切换工程"></nav>
+    <div class="grid" id="dateGrid"></div>
+    <section class="card archive" id="archive"><div class="kicker">Archive · Feedback Log</div><h2 id="archiveTitle"></h2><p class="sub" id="archiveSub"></p><div class="hist-list" id="archiveHistory"></div></section>
+    <footer><span>ActionCut · 分日期检视页 · 仅本机访问，不上传素材</span><span>检视代理720P；最终封装目标 1080×1920 · 9:16 · 30fps · 6000 kb/s（待各日审核通过）</span></footer>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+    const G=__GALLERY_DATA__; const $=s=>document.querySelector(s);
+    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fmt=t=>{const ms=Math.max(0,Math.round(Number(t||0)*1000));const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+"."+String(ms%1000).padStart(3,"0")};
+    const dt=v=>v?new Date(v).toLocaleString("zh-CN",{hour12:false}):""; const colors=["#58d8ff","#ffbf69","#a6e66b","#d6a2ff"];
+    document.title="ActionCut · 分日期手帐粗剪检视";
+    $("#stamp").textContent="页面生成 "+dt(G.generated_at)+"\n4个日期工程 · 独立检视";
+    const totalDur=G.dates.reduce((a,d)=>a+d.duration,0), totalSeg=G.dates.reduce((a,d)=>a+(d.clip_count||0),0), totalSrc=G.dates.reduce((a,d)=>a+(d.source_duration||0),0);
+    $("#summary").innerHTML=`<span><b>${G.dates.length}</b> 个日期独立工程</span><span>成片合计 <b>${fmt(totalDur)}</b></span><span>合计 <b>${totalSeg}</b> 段</span><span>每条 <b>≤180秒</b></span>`+(totalSrc?`<span>原始素材 <b>${fmt(totalSrc)}</b></span>`:"");
+    $("#dateTabs").innerHTML=`<button class="tab active" data-date="all"><b>全部日期</b><small>4条同屏</small></button>`+G.dates.map((d,i)=>`<button class="tab" data-date="${esc(d.slug)}"><b>${esc(d.date)}</b><small>${esc((d.source_files||[]).length)}条素材 · ${esc(d.clip_count)}段</small></button>`).join("");
+    $("#dateGrid").innerHTML=G.dates.map((d,i)=>{
+      const aLabel=d.approval==="approved"?"已通过":d.approval==="rejected"?"已退回":d.approval==="stale"?"版本变化": "待你审核";
+      return `<article class="date-card" data-date="${esc(d.slug)}" style="--accent:${colors[i%colors.length]}">
+        <div class="card-top"><div class="date-chip"><small>DATE</small><b>${esc(d.date)}</b></div><div class="status">${esc(aLabel)} · 当前 ${esc(d.revision)}</div></div>
+        <h2>${esc(d.title)}</h2>
+        <div class="video-shell"><video controls playsinline preload="metadata" poster="${esc(d.poster)}" src="${esc(d.video)}" aria-label="${esc(d.date)}单日成片"></video></div>
+        <div class="metrics"><div class="metric dur"><b>${fmt(d.duration)}</b><span>成片时长 / ≤${esc(d.target_seconds)}s</span></div><div class="metric"><b>${esc(d.clip_count)} 段</b><span>剪映落轨片段</span></div><div class="metric"><b>${esc(d.width)}×${esc(d.height)}</b><span>${esc(d.fps)}fps · 9:16</span></div></div>
+        <p class="source"><b>仅用素材：</b>${esc((d.source_files||[]).join("、"))}<br><b>原始素材时长：</b>${fmt(d.source_duration)} → <b>成片：</b>${fmt(d.duration)}</p>
+        <p class="detail-summary">${esc(d.note)}</p>
+        <div class="actions"><a class="btn primary" href="${esc(d.review_url)}" target="_blank" rel="noopener">进入单日审核与修改 →</a><a class="btn ghost" href="${esc(d.video)}" target="_blank" rel="noopener">打开检视MP4</a></div>
+        <details class="take"><summary>剪映回执：已达成项与取舍/未达到项（${d.applied_summary.length}条）</summary><ul>${d.applied_summary.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul></details>
+      </article>`;
+    }).join("");
+    function filterDate(key){document.querySelectorAll("#dateTabs .tab").forEach(b=>b.classList.toggle("active",b.dataset.date===key));document.querySelectorAll(".date-card").forEach(c=>c.classList.toggle("hidden",key!=="all"&&c.dataset.date!==key));$("#dateGrid").classList.toggle("single",key!=="all");document.querySelectorAll("video").forEach(v=>{if(key!=="all"&&v.closest(".date-card").dataset.date!==key)v.pause()})}
+    $("#dateTabs").addEventListener("click",ev=>{const b=ev.target.closest(".tab");if(b)filterDate(b.dataset.date)});
+    if(G.archive){
+      const A=G.archive; $("#archiveTitle").textContent=A.title+" · 以往提出过的修改意见"; $("#archiveSub").textContent=`共 ${A.requests.length} 条历史意见。${A.reason}`;
+      $("#archiveHistory").innerHTML=A.requests.map((r,i)=>{
+        const s=r.status||"modifying";let label="修改中 · 目标 v"+(r.to_version||"");let cls="modifying";
+        if(s==="completed"){label="已修改 · "+(r.result_label||("v"+(r.result_version||r.to_version||"")));cls="completed"}
+        else if(s==="partial"){label="部分修改 · "+(r.result_label||("v"+(r.result_version||r.to_version||"")));cls="partial"}
+        const ver=`v${esc(r.origin_version??r.from_version??"?")} → ${s==="completed"||s==="partial"?esc(r.result_label||("v"+(r.result_version||r.to_version))):"v"+esc(r.to_version??"?")}`;
+        const timing=s==="completed"||s==="partial"?`完成 ${esc(dt(r.completed_at))}`:`提交 ${esc(dt(r.submitted_at))}`;
+        return `<article class="history-item ${cls}"><div class="hist-top"><span class="hist-no">#${String(i+1).padStart(2,"0")}</span><span class="hist-status ${cls}">${esc(label)}</span><span class="hist-id">${esc(r.request_id)}</span><span class="hist-id">${ver}</span></div><div class="note">“${esc(r.note)}”</div><div class="meta"><span>提出人：${esc(r.reviewer||"—")}</span><span>提交：${esc(dt(r.submitted_at))}</span><span>${timing}</span></div>${r.result_note?`<div class="result-note">${esc(r.result_note)}</div>`:""}${r.previous_result_note?`<div class="result-note">前次中间结果：${esc(r.previous_result_note)}</div>`:""}</article>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

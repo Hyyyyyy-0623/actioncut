@@ -1,0 +1,3 @@
+[console_scripts]
+jianying = jianying_tool.cli:main
+jianying-mcp = jianying_tool.mcp_server:main

@@ -1,0 +1,7 @@
+# Optional extras for ActionCut's document/table requirements window.
+# The DSH desktop runtime already bundles these. Install them only if you run
+# ActionCut from a separate Python environment.
+python-docx>=1.1
+pypdf>=5
+openpyxl>=3.1
+python-pptx>=1.0

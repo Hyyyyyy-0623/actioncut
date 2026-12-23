@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "source_index": "source_index.json",
+  "annotation_method": "ActionCut 逐帧接触表人工视觉复核（合成演示素材）",
+  "events": [
+    {
+      "id": "E001",
+      "source_id": "V001",
+      "start": 0.0,
+      "end": 4.0,
+      "description": "开场空镜：舞台灯光亮起，画面中无人物，未发生有效动作。",
+      "role": "redundant",
+      "importance": 1,
+      "flags": ["empty_shot", "idle"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.99
+    },
+    {
+      "id": "E002",
+      "source_id": "V001",
+      "start": 4.0,
+      "end": 7.0,
+      "description": "主角从左侧步入光区，走到舞台中央并站定，完成入场过程。",
+      "role": "ordinary",
+      "importance": 3,
+      "flags": ["walk_in"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.96
+    },
+    {
+      "id": "E003",
+      "source_id": "V001",
+      "start": 7.0,
+      "end": 10.5,
+      "description": "主角抬起右臂，把金色星芒举过头顶并稳住，完成标志性亮相动作。",
+      "role": "important",
+      "importance": 5,
+      "flags": ["key_action", "peak"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.98
+    },
+    {
+      "id": "E004",
+      "source_id": "V001",
+      "start": 10.5,
+      "end": 15.5,
+      "description": "主角放下手臂，在原地左右张望并轻点脚尖等待约五秒，无新增事件。",
+      "role": "redundant",
+      "importance": 1,
+      "flags": ["waiting", "idle"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.97
+    },
+    {
+      "id": "E005",
+      "source_id": "V001",
+      "start": 15.5,
+      "end": 19.5,
+      "description": "主角从舞台中央向右助跑，连续迈步经过两处地面标记，抵达起跳位置。",
+      "role": "ordinary",
+      "importance": 3,
+      "flags": ["approach", "run"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.95
+    },
+    {
+      "id": "E006",
+      "source_id": "V001",
+      "start": 19.5,
+      "end": 22.5,
+      "description": "主角下蹲蓄力后高高跃起，在空中伸出双臂接住星芒，随后屈膝缓冲落地。",
+      "role": "important",
+      "importance": 5,
+      "flags": ["key_action", "peak", "jump"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.98
+    },
+    {
+      "id": "E007",
+      "source_id": "V001",
+      "start": 22.5,
+      "end": 28.0,
+      "description": "主角把星芒放到一旁，先后两次下蹲检查鞋带又站起，动作重复、没有情节推进。",
+      "role": "redundant",
+      "importance": 2,
+      "flags": ["repetition", "reset"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.93
+    },
+    {
+      "id": "E008",
+      "source_id": "V001",
+      "start": 28.0,
+      "end": 32.0,
+      "description": "主角从脚边拾起星芒，伸展右臂将它高高举起，随后保持亮相定格。",
+      "role": "important",
+      "importance": 5,
+      "flags": ["key_action", "climax"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.98
+    },
+    {
+      "id": "E009",
+      "source_id": "V001",
+      "start": 32.0,
+      "end": 36.0,
+      "description": "主角放下星芒握在身侧，转身向左步行离开灯光区域，结束表演。",
+      "role": "ordinary",
+      "importance": 3,
+      "flags": ["exit", "walk_off"],
+      "focus": {"x": 0.5, "y": 0.5},
+      "confidence": 0.95
+    }
+  ]
+}
