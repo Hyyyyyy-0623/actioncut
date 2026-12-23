@@ -58,7 +58,7 @@ def publish_jianying_review(
             {
                 "schema_version": 1,
                 "tool": "ActionCut",
-                "version": "0.1.0",
+                "version": "0.1.0-beta.2",
                 "name": title,
                 "source": "jianying-editor-native-export",
                 "created_at": now_iso(),

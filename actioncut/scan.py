@@ -156,7 +156,7 @@ def create_project(source_dir: Path, project_dir: Path, *, name: str | None = No
     project = {
         "schema_version": 1,
         "tool": "ActionCut",
-        "version": "0.1.0",
+        "version": "0.1.0-beta.2",
         "name": name or source_dir.name or "ActionCut Project",
         "source_dir": str(source_dir),
         "created_at": now_iso(),

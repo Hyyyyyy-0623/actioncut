@@ -114,6 +114,6 @@ def publish_dates_gallery(
     write_text(review_dir / "index.html", template.replace("__GALLERY_DATA__", embedded))
     project_path = parent_dir / "project.json"
     if not project_path.is_file():
-        write_json(project_path, {"schema_version": 1, "tool": "ActionCut", "version": "0.1.0", "name": title, "kind": "multi-date-gallery", "created_at": now_iso()})
+        write_json(project_path, {"schema_version": 1, "tool": "ActionCut", "version": "0.1.0-beta.2", "name": title, "kind": "multi-date-gallery", "created_at": now_iso()})
     write_json(parent_dir / "dates_review.json", payload)
     return payload

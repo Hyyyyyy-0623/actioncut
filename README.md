@@ -2,7 +2,7 @@
 
 **剪映动作精剪 · 可解释、可检阅、可回退的本地剪辑工作流**
 
-> Status: **v0.1.0 beta** — early developer preview. Interfaces and project formats may change.
+> Status: **v0.1.0-beta.2** — early developer preview. Interfaces and project formats may change. The previous `v0.1.0-beta.1` tag stays at the original beta commit.
 
 ActionCut 是一个面向 AI Agent 与本地创作者的剪辑工作流 Skill + CLI：它把素材整理成可复核的动作事件表，按明确规则规划剪辑，再把结果放进本地检视页等待你审核；只有你明确批准当前版本，才允许封装最终成片。
 

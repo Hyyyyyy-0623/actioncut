@@ -475,7 +475,7 @@ def compile_edl(project_dir: Path, brief: dict[str, Any], events_data: dict[str,
                 output_config[key] = round(fade_value, 3)
     edl = {
         "schema_version": 1,
-        "generator": "ActionCut 0.1.0",
+        "generator": "ActionCut 0.1.0-beta.2",
         "project": read_json(project_dir / "project.json"),
         "created_at": now_iso(),
         "title": brief.get("title") or read_json(project_dir / "project.json").get("name", "ActionCut"),
