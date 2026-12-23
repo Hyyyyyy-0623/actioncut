@@ -2,17 +2,17 @@
 
 ## v0.1.0-beta.2 — 2026-12-24
 
-- Added a complete "all submitted editing requirements" view: `requirements` CLI command, `/api/requirements`, and a persistent review-page section that aggregates intake text, brief rules, applied rules, every revision request (including duration auto-recut, partial results and result notes), and rejected review opinions in chronological order without truncation or deduplication.
-- `publish_jianying_review` now persists applied rules per version under `revisions/applied/`.
-- Bumped package/project version to `0.1.0-beta.2`; `v0.1.0-beta.1` remains on the original beta commit.
+- 新增「已提交的全部剪辑要求」完整视图：`requirements` 命令、`/api/requirements` 接口与检阅页常驻区块，按提交顺序汇总初始需求、brief 逐项规则、本版采用的剪辑要求、全部修改意见（含时长自动重剪参数、部分完成状态与结果说明）及审核退回意见，不截断、不去重。
+- `publish_jianying_review` 现在会把每版实际采用的剪辑要求归档到 `revisions/applied/`。
+- 包与项目版本号更新为 `0.1.0-beta.2`；`v0.1.0-beta.1` 标签仍指向原始 beta 版本提交。
 
 ## v0.1.0-beta.1 — 2026-12-24
 
-First public developer preview.
+首个公开开发者预览版。
 
-- Local evidence-first workflow: scan, contact sheets, event schema validation, EDL planning, preview rendering, approval gate and final verification.
-- Local review server with approval bound to preview/EDL fingerprints.
-- Native Jianying draft bridge and a Jianying-export review path.
-- Revision progress and version tracking (`unsubmitted` → `modifying` → `modified vN`), partial-result state and complete feedback history.
-- Per-date multi-project review gallery with date filtering and four-up video overview.
-- Bundled open-source Jianying draft tooling; see `THIRD_PARTY_NOTICES.md`.
+- 本地「证据优先」工作流：素材扫描、接触表、事件结构校验、EDL 规划、预览渲染、审核门禁与最终规格校验。
+- 本地审核服务，审核回执与预览 / EDL 文件指纹绑定。
+- 原生剪映草稿桥接，以及剪映原生导出回填的检视路径。
+- 修改进度与版本跟踪（`unsubmitted` → `modifying` → `modified vN`）、部分完成状态与完整意见历史。
+- 按日期拆分的多工程总览页，支持日期筛选与四路竖屏预览。
+- 内置开源剪映草稿工具组件；详见 `THIRD_PARTY_NOTICES.md`。
